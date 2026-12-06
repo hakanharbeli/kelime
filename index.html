@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LexiHub">
+<title>LexiHub — EPUB Okuyucu &amp; Kelime Çalıştırıcı</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131822;
+    --surface-2: #1b2230;
+    --surface-3: #242d3f;
+    --text: #eef2f9;
+    --text-muted: #94a3b8;
+    --accent: #5b8def;
+    --accent-soft: rgba(91, 141, 239, 0.16);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.16);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    --radius: 20px;
+  }
+
+  body.light-theme {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.11);
+    --purple: #7e22ce;
+    --purple-soft: rgba(126, 34, 206, 0.11);
+    --green: #059669;
+    --green-soft: rgba(5, 150, 105, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.13);
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* Üst Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(91, 141, 239, 0.35);
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-text span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .streak-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Ana Kapsayıcı */
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom)) 16px;
+  }
+
+  /* Canlı Özet Şeridi */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 600px) {
+    .stats-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* İki Ana Uygulama Kartı (iPad yan yana, iPhone alt alta) */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 720px) {
+    .apps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  a.app-card {
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s ease, border-color 0.2s ease;
+  }
+
+  a.app-card:active {
+    transform: scale(0.98);
+  }
+
+  a.app-card.reader-card {
+    background: linear-gradient(145deg, var(--surface) 0%, rgba(91, 141, 239, 0.11) 100%);
+  }
+
+  a.app-card.trainer-card {
+    background: linear-gradient(145deg, var(--surface) 0%, rgba(168, 85, 247, 0.12) 100%);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .app-icon-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .reader-card .app-icon-box {
+    background: var(--accent-soft);
+    border: 1px solid rgba(91, 141, 239, 0.35);
+  }
+
+  .trainer-card .app-icon-box {
+    background: var(--purple-soft);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+  }
+
+  .file-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .file-badge.ready {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .card-body h2 {
+    margin: 0 0 6px 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .card-body p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .f-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .launch-cta {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #ffffff;
+  }
+
+  .reader-card .launch-cta {
+    background: var(--accent);
+  }
+
+  .trainer-card .launch-cta {
+    background: var(--purple);
+  }
+
+  /* Akış Rehberi & iOS İpucu Kartı */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .info-card h3 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .steps-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .step-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+  }
+
+  .step-num {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .step-box strong {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+
+  .step-box span {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    display: block;
+  }
+
+  .repo-footer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .repo-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">LX</div>
+    <div class="brand-text">
+      <h1>LexiHub</h1>
+      <span>Okuma &amp; Kelime Çalışma Merkezi</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="streak-pill" id="streakBadge">🔥 0 Gün</span>
+    <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Tema Değiştir">☀️</button>
+  </div>
+</header>
+
+<main>
+  <!-- Canlı İlerleme Özeti -->
+  <section class="stats-strip" aria-label="Çalışma Özeti">
+    <div class="stat-tile">
+      <div class="stat-val" style="color: var(--accent);" id="statDue">0</div>
+      <div class="stat-lbl">Bugün Tekrar Edilecek</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val" id="statTotal">0</div>
+      <div class="stat-lbl">Havuzdaki Kelime</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val" style="color: var(--green);" id="statMastered">0</div>
+      <div class="stat-lbl">Ustalaşılan Kelime</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-val" style="color: var(--purple);" id="statChunks">0</div>
+      <div class="stat-lbl">Kayıtlı Chunk (Kalıp)</div>
+    </div>
+  </section>
+
+  <!-- İki Ana Uygulama Kartı -->
+  <section class="apps-grid">
+    <!-- 1. EPUB Okuyucu -->
+    <a href="./epub.html" class="app-card reader-card">
+      <div>
+        <div class="card-top">
+          <div class="app-icon-box">📖</div>
+          <span class="file-badge" id="badgeEpub">epub.html</span>
+        </div>
+        <div class="card-body" style="margin-top: 14px;">
+          <h2>EPUB Kitap Okuyucu</h2>
+          <p>İngilizce kitaplarınızı okuyun, bilmediğiniz kelimelere dokunup anlamlarını kaydedin ve çalışma listesi olarak dışa aktarın.</p>
+          <div class="feature-tags">
+            <span class="f-tag">EPUB Okuma</span>
+            <span class="f-tag">Anlık Çeviri</span>
+            <span class="f-tag">Bağlam Cümlesi Kaydı</span>
+          </div>
+        </div>
+      </div>
+      <div class="launch-cta">
+        <span>Okuyucuyu Aç</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 2. Kelime & Chunk Çalıştırıcı -->
+    <a href="./kelime.html" class="app-card trainer-card">
+      <div>
+        <div class="card-top">
+          <div class="app-icon-box">🧠</div>
+          <span class="file-badge" id="badgeKelime">kelime.html</span>
+        </div>
+        <div class="card-body" style="margin-top: 14px;">
+          <h2>Kelime &amp; Chunk Çalıştırıcı</h2>
+          <p>Okuyucudan aldığınız kelimeleri aralıklı tekrar (SM-2), boşluk doldurma, sesli dikte ve LLM destekli kalıp (chunk) egzersizleriyle pekiştirin.</p>
+          <div class="feature-tags">
+            <span class="f-tag">SM-2 Tekrar</span>
+            <span class="f-tag">Smart Cloze</span>
+            <span class="f-tag">Chunk Stüdyosu</span>
+          </div>
+        </div>
+      </div>
+      <div class="launch-cta">
+        <span id="trainerCtaText">Kelime Çalışmasını Başlat</span>
+        <span>→</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- Kullanım Akışı -->
+  <section class="info-card">
+    <h3>📱 iPhone &amp; iPad Kullanım Akışı</h3>
+    <div class="steps-row">
+      <div class="step-box">
+        <span class="step-num">ADIM 1</span>
+        <strong>Kitap Oku &amp; Kelime Topla</strong>
+        <span><code>epub.html</code> içinde kitabınızı okurken bilmediğiniz kelimeleri işaretleyin ve JSON olarak kopyalayın.</span>
+      </div>
+      <div class="step-box">
+        <span class="step-num">ADIM 2</span>
+        <strong>Aktar &amp; Akıllı Tekrar Yap</strong>
+        <span><code>kelime.html</code> ekranında JSON'ı yapıştırın; bağlam cümleleri ve kalıplarla (chunk) kalıcı öğrenin.</span>
+      </div>
+      <div class="step-box">
+        <span class="step-num">ADIM 3</span>
+        <strong>Ana Ekrana Ekle</strong>
+        <span>Safari'de <strong>Paylaş (↑) → Ana Ekrana Ekle</strong> diyerek bu merkezi tam ekran uygulama gibi kullanın.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="repo-footer">
+    GitHub Pages Deposu: <a href="https://github.com/hakanharbeli/kelime" target="_blank" rel="noopener">github.com/hakanharbeli/kelime</a>
+  </footer>
+</main>
+
+<script>
+const DB_KEY = "lexitrainer_v1_db";
+
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  document.body.classList.toggle("light-theme", isLight);
+  document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
+}
+
+function toggleTheme() {
+  const next = document.body.classList.contains("light-theme") ? "dark" : "light";
+  applyTheme(next);
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    parsed.theme = next;
+    localStorage.setItem(DB_KEY, JSON.stringify(parsed));
+  } catch (e) {}
+}
+
+function loadLiveStats() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return;
+    const db = JSON.parse(raw);
+    if (db.theme) applyTheme(db.theme);
+
+    const streak = (db.streak && db.streak.count) ? db.streak.count : 0;
+    document.getElementById("streakBadge").textContent = `🔥 ${streak} Gün`;
+
+    const words = Object.values(db.words || {});
+    const chunks = Object.values(db.chunks || {});
+    const now = Date.now();
+
+    const dueCount = words.filter(w => !w.nextReview || w.nextReview <= now).length;
+    const masteredCount = words.filter(w => (w.intervalDays || 0) >= 14 && (w.mastery || 0) >= 80).length;
+
+    document.getElementById("statDue").textContent = String(dueCount);
+    document.getElementById("statTotal").textContent = String(words.length);
+    document.getElementById("statMastered").textContent = String(masteredCount);
+    document.getElementById("statChunks").textContent = String(chunks.length);
+
+    if (dueCount > 0) {
+      document.getElementById("trainerCtaText").textContent = `Çalışmaya Başla (${dueCount} Kelime)`;
+    }
+  } catch (e) {}
+}
+
+async function checkSiblingFiles() {
+  if (location.protocol === "file:") return;
+  for (const [file, badgeId] of [["./epub.html", "badgeEpub"], ["./kelime.html", "badgeKelime"]]) {
+    try {
+      const res = await fetch(file, { method: "HEAD" });
+      if (res.ok) {
+        const el = document.getElementById(badgeId);
+        el.classList.add("ready");
+        el.textContent = file.replace("./", "") + " ✓";
+      }
+    } catch (e) {}
+  }
+}
+
+loadLiveStats();
+checkSiblingFiles();
+</script>
+</body>
+</html>
