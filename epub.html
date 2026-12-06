@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>LexiRead — EPUB & PDF İngilizce Gelişim Okuyucu</title>
+<style>
+  :root {
+    --bg: #0d1017;
+    --surface: #151923;
+    --surface-2: #1e2433;
+    --text: #e8ecf4;
+    --text-muted: #98a2b3;
+    --accent: #4f86f7;
+    --accent-soft: rgba(79, 134, 247, 0.16);
+    --border: rgba(255, 255, 255, 0.1);
+    --saved-bg: rgba(245, 158, 11, 0.28);
+    --saved-border: #f59e0b;
+    --active-bg: #4f86f7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --font-size: 18px;
+  }
+
+  body.light-theme {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #eeeae1;
+    --text: #181a1f;
+    --text-muted: #5f6675;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --border: rgba(15, 23, 42, 0.12);
+    --saved-bg: rgba(251, 191, 36, 0.42);
+    --saved-border: #d97706;
+    --active-bg: #2563eb;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom) 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Georgia, serif;
+    line-height: 1.75;
+    min-height: 100vh;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* Üst Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+  }
+
+  button, .btn-label {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    user-select: none;
+  }
+
+  button:active, .btn-label:active {
+    transform: scale(0.97);
+  }
+
+  button.primary, .btn-label.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  button.success {
+    background: var(--success);
+    color: #ffffff;
+    border-color: var(--success);
+  }
+
+  button.danger-outline {
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  /* Sekmeler */
+  .sub-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px 4px 14px;
+    max-width: 960px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .tab-pill {
+    flex: 1;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tab-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Ana Ekran / Kitaplık */
+  .page-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 14px 120px 14px;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px 0 10px 0;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 12px;
+  }
+
+  .book-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .book-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .book-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    word-break: break-word;
+  }
+
+  .book-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--success);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Kelime Defteri */
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .word-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .word-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .word-en {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .word-tr {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  .word-ctx {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    padding: 7px 9px;
+    background: var(--surface-2);
+    border-radius: 8px;
+  }
+
+  /* Ayarlar Paneli */
+  .settings-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .setting-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .setting-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Okuyucu Ekranı */
+  #readerView {
+    display: none;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px 175px 16px;
+  }
+
+  .reader-top-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  #readerBody {
+    font-size: var(--font-size);
+    word-wrap: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  #readerBody p, #readerBody div, #readerBody li, #readerBody h1, #readerBody h2, #readerBody h3 {
+    margin-bottom: 1em;
+  }
+
+  #readerBody img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    margin: 14px auto;
+  }
+
+  .pdf-page-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .pdf-page-tag {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Tıklanabilir Kelime ve Kayıtlı Vurgu */
+  .lex-word {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 0 1px;
+    transition: background 0.12s ease;
+  }
+
+  .lex-word.saved-word {
+    background: var(--saved-bg);
+    border-bottom: 2px solid var(--saved-border);
+    padding: 1px 3px;
+    font-weight: 500;
+  }
+
+  .lex-word.active-word {
+    background: var(--active-bg);
+    color: #ffffff;
+    border-bottom-color: transparent;
+    padding: 1px 4px;
+    font-weight: 600;
+  }
+
+  .chapter-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  select.pager-select {
+    flex: 1;
+    max-width: 240px;
+    min-height: 38px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* Çeviri & Kelime Kaydetme Kartı */
+  #popupCard {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    z-index: 120;
+    display: none;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  #popupCard.open {
+    display: block;
+    animation: popUp 0.15s ease-out;
+  }
+
+  @keyframes popUp {
+    from { transform: translateY(14px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .popup-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .popup-word {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .popup-meaning {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 6px 0 8px 0;
+  }
+
+  .popup-ctx {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+
+  .popup-ctx-tr {
+    color: var(--text);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  .popup-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* JSON Modal */
+  #jsonModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  #jsonModal.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 780px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+    overflow: auto;
+    flex: 1;
+  }
+
+  textarea.json-box {
+    width: 100%;
+    min-height: 300px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 250;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toastBox"></div>
+
+<header>
+  <div class="nav-group">
+    <button type="button" id="backHomeBtn" style="display:none;" onclick="closeReaderToHome()">← Kitaplık</button>
+    <span class="brand-title" id="headerTitle">LexiRead</span>
+  </div>
+  <div class="nav-group">
+    <label for="bookFileInput" class="btn-label primary">+ Kitap Aç</label>
+    <input type="file" id="bookFileInput" accept=".epub,.pdf,application/epub+zip,application/pdf">
+    <button type="button" onclick="openJsonModal('llm')">🤖 LLM JSON</button>
+  </div>
+</header>
+
+<!-- ANA SAYFA / KİTAPLIK GÖRÜNÜMÜ -->
+<div id="homeView">
+  <div class="sub-tabs">
+    <div class="tab-pill active" data-tab="library" onclick="switchTab('library')">📚 Kitaplar</div>
+    <div class="tab-pill" data-tab="vocab" onclick="switchTab('vocab')">📝 Kelimelerim (<span id="vocabCountTab">0</span>)</div>
+    <div class="tab-pill" data-tab="settings" onclick="switchTab('settings')">⚙️ Ayarlar</div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- 1. KİTAPLAR -->
+    <div id="tab-library">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" id="statBooks">0</div>
+          <div class="stat-lbl">Kayıtlı Kitap</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statWords">0</div>
+          <div class="stat-lbl">Kaydedilen Kelime</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statLastBook" style="font-size:13px; line-height:1.4; color:var(--text);">—</div>
+          <div class="stat-lbl">Son Okunan Yer</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Okunabilecek Kitaplar</h2>
+        <span style="font-size:12px; color:var(--text-muted);">iPad/iPhone'da ilk açılışta dosyayı seçin; konum ve kelimeler otomatik kaydedilir.</span>
+      </div>
+      <div class="book-grid" id="bookGrid"></div>
+    </div>
+
+    <!-- 2. KELİME DEFTERİ -->
+    <div id="tab-vocab" style="display:none;">
+      <div class="section-head">
+        <h2>Bilmediğim Kelimeler</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="openJsonModal('llm')">📤 LLM Analiz JSON</button>
+          <button type="button" onclick="exportVocabJson()">💾 Kelime JSON</button>
+        </div>
+      </div>
+      <div class="word-list" id="vocabList"></div>
+    </div>
+
+    <!-- 3. AYARLAR -->
+    <div id="tab-settings" style="display:none;">
+      <div class="settings-box">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Görünüm Teması ve Yazı Boyutu</div>
+            <div class="setting-desc">Okuma ekranı teması ve puntusu otomatik kaydedilir.</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="adjustFontSize(-2)">A-</button>
+            <button type="button" onclick="adjustFontSize(2)">A+</button>
+            <button type="button" onclick="toggleTheme()">Tema Değiştir</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Ayarları ve Kütüphaneyi Dışa Aktar</div>
+            <div class="setting-desc">Kitap yolları/ilerlemesi, ayarlar ve kelimeler JSON olarak kaydedilir.</div>
+          </div>
+          <button type="button" class="primary" onclick="exportSettingsJson()">Ayarları Kaydet (.json)</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Ayarları İçeri Aktar</div>
+            <div class="setting-desc">Daha önce kaydedilmiş JSON ayar/yedek dosyasını yükler.</div>
+          </div>
+          <label for="importSettingsInput" class="btn-label">📥 Ayar İçe Aktar</label>
+          <input type="file" id="importSettingsInput" accept=".json,application/json">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Verileri Sıfırla</div>
+            <div class="setting-desc">Kayıtlı kitap geçmişi ve kelime listesini temizler.</div>
+          </div>
+          <button type="button" class="danger-outline" onclick="clearAllData()">Tümünü Temizle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OKUYUCU EKRANI -->
+<main id="readerView">
+  <div class="reader-top-info">
+    <span id="readerProgressLabel">Bölüm 1</span>
+    <span id="readerSavedHighlightInfo">Sarı vurgular: kayıtlı kelimeler</span>
+  </div>
+
+  <div id="readerBody"></div>
+
+  <div class="chapter-pager" id="chapterPager">
+    <button type="button" id="prevSecBtn" onclick="changeSection(-1)">← Önceki</button>
+    <select id="sectionSelect" class="pager-select" onchange="jumpSection(this.value)"></select>
+    <button type="button" id="nextSecBtn" onclick="changeSection(1)">Sonraki →</button>
+  </div>
+</main>
+
+<!-- KELİME ÇEVİRİ & KAYDETME KARTI -->
+<div id="popupCard">
+  <div class="popup-top">
+    <span class="popup-word" id="popupWord">word</span>
+    <button type="button" style="min-height:32px; padding:4px 10px;" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-meaning" id="popupMeaning">Çevriliyor...</div>
+  <div class="popup-ctx" id="popupCtxBox" style="display:none;">
+    <div id="popupCtxEn"></div>
+    <div class="popup-ctx-tr" id="popupCtxTr"></div>
+  </div>
+  <div class="popup-actions">
+    <button type="button" class="primary" id="saveWordBtn" onclick="toggleSaveCurrentWord()">★ Kelimeyi Kaydet</button>
+    <button type="button" onclick="openJsonModal('llm')">🤖 LLM JSON'a Dahil Et</button>
+  </div>
+</div>
+
+<!-- JSON MODAL -->
+<div id="jsonModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="jsonModalTitle">LLM İngilizce Seviye &amp; Çalışma JSON</strong>
+      <button type="button" style="min-height:32px; padding:4px 10px;" onclick="closeJsonModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
+        Bu JSON'u bir LLM'e yapıştırarak İngilizce kelime düzeyinizi, takıldığınız kelime örüntülerini ve öncelikli çalışmanız gereken kelimeleri analiz ettirebilirsiniz.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <button type="button" class="primary" onclick="copyJsonOutput()">📋 Kopyala</button>
+        <button type="button" onclick="downloadJsonOutput()">💾 .json İndir</button>
+      </div>
+      <textarea id="jsonOutputArea" class="json-box" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. KALICI DEPOLAMA & AYAR YÖNETİMİ (localStorage)
+   ========================================================================== */
+const STORAGE_KEY = "lexiread_v1_state";
+
+const defaultState = {
+  settings: {
+    theme: "dark",
+    fontSize: 18,
+    activeTab: "library"
+  },
+  books: [], // { id, title, format, fileName, filePathHint, totalSections, lastSection, lastScrollRatio, updatedAt }
+  vocabulary: {}, // key: lowercase word -> { word, meaningTr, sentenceEn, sentenceTr, bookTitle, locationLabel, count, updatedAt }
+  translationCache: {}, // key: lowercase text -> translated string
+  lastOpenedBookId: null
+};
+
+let state = loadState();
+let currentBookMeta = null;
+let currentEpubSpine = [];
+let currentPdfPages = [];
+let currentSectionIndex = 0;
+let pendingOpenBookId = null;
+let activeSpanEl = null;
+let currentSelectionData = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return {
+      settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+      books: Array.isArray(parsed.books) ? parsed.books : [],
+      vocabulary: parsed.vocabulary && typeof parsed.vocabulary === "object" ? parsed.vocabulary : {},
+      translationCache: parsed.translationCache && typeof parsed.translationCache === "object" ? parsed.translationCache : {},
+      lastOpenedBookId: parsed.lastOpenedBookId || null
+    };
+  } catch (e) {
+    return structuredClone(defaultState);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Depolama alanı dolu veya kısıtlı.");
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastBox");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+}
+
+function applyAppearance() {
+  document.body.classList.toggle("light-theme", state.settings.theme === "light");
+  document.documentElement.style.setProperty("--font-size", (state.settings.fontSize || 18) + "px");
+}
+
+function toggleTheme() {
+  state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+  applyAppearance();
+  saveState();
+  showToast(state.settings.theme === "light" ? "Açık tema aktif" : "Koyu tema aktif");
+}
+
+function adjustFontSize(delta) {
+  const next = Math.min(30, Math.max(14, (state.settings.fontSize || 18) + delta));
+  state.settings.fontSize = next;
+  applyAppearance();
+  saveState();
+  showToast("Yazı boyutu: " + next + "px");
+}
+
+/* ==========================================================================
+   2. ANA SAYFA / KİTAPLIK / KELİME DEFTERİ / AYARLAR RENDER
+   ========================================================================== */
+function switchTab(tabName) {
+  state.settings.activeTab = tabName;
+  saveState();
+  document.querySelectorAll(".tab-pill").forEach(p => {
+    p.classList.toggle("active", p.dataset.tab === tabName);
+  });
+  document.getElementById("tab-library").style.display = tabName === "library" ? "block" : "none";
+  document.getElementById("tab-vocab").style.display = tabName === "vocab" ? "block" : "none";
+  document.getElementById("tab-settings").style.display = tabName === "settings" ? "block" : "none";
+  renderHomeViews();
+}
+
+function renderHomeViews() {
+  const books = state.books || [];
+  const words = Object.values(state.vocabulary || {});
+
+  document.getElementById("statBooks").textContent = String(books.length);
+  document.getElementById("statWords").textContent = String(words.length);
+  document.getElementById("vocabCountTab").textContent = String(words.length);
+
+  const lastBook = books.find(b => b.id === state.lastOpenedBookId) || books[0];
+  if (lastBook) {
+    const pct = lastBook.totalSections > 0
+      ? Math.round(((lastBook.lastSection + (lastBook.lastScrollRatio || 0)) / lastBook.totalSections) * 100)
+      : 0;
+    document.getElementById("statLastBook").textContent = `${lastBook.title} (%${Math.min(100, Math.max(1, pct))})`;
+  } else {
+    document.getElementById("statLastBook").textContent = "Henüz yok";
+  }
+
+  // Kitap Kartları
+  const grid = document.getElementById("bookGrid");
+  if (books.length === 0) {
+    grid.innerHTML = `
+      <div class="book-card">
+        <div>
+          <span class="book-badge">BAŞLANGIÇ</span>
+          <h3 class="book-name">Henüz kitap eklenmedi</h3>
+          <div class="book-meta">Sağ üstteki <strong>+ Kitap Aç</strong> butonuyla seçilebilir metin içeren bir EPUB veya PDF seçin.</div>
+        </div>
+      </div>`;
+  } else {
+    grid.innerHTML = books.map(b => {
+      const pct = b.totalSections > 0
+        ? Math.min(100, Math.max(0, Math.round(((b.lastSection + (b.lastScrollRatio || 0)) / b.totalSections) * 100)))
+        : 0;
+      const locText = b.format === "PDF"
+        ? `Sayfa ${b.lastSection + 1} / ${b.totalSections || "?"}`
+        : `Bölüm ${b.lastSection + 1} / ${b.totalSections || "?"}`;
+      return `
+        <div class="book-card">
+          <div>
+            <span class="book-badge">${b.format}</span>
+            <h3 class="book-name">${escapeHtml(b.title)}</h3>
+            <div class="book-meta">Dosya: ${escapeHtml(b.fileName)} · ${locText}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="primary" onclick="requestOpenBook('${b.id}')">Kaldığım Yerden Aç</button>
+            <button type="button" class="danger-outline" onclick="removeBook('${b.id}')">Sil</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  // Kelime Defteri
+  const vList = document.getElementById("vocabList");
+  if (words.length === 0) {
+    vList.innerHTML = `<div class="word-item"><div class="word-meta">Henüz kaydedilmiş kelime yok. Okuma sırasında bir kelimeye dokunup <strong>Kelimeyi Kaydet</strong> butonuna basın.</div></div>`;
+  } else {
+    const sorted = [...words].sort((a, b) => (b.count || 1) - (a.count || 1) || (b.updatedAt || 0) - (a.updatedAt || 0));
+    vList.innerHTML = sorted.map(item => `
+      <div class="word-item">
+        <div class="word-top">
+          <span class="word-en">${escapeHtml(item.word)} <small style="color:var(--text-muted); font-weight:500;">(${item.count || 1}x)</small></span>
+          <button type="button" style="min-height:30px; padding:3px 9px; font-size:12px;" onclick="deleteSavedWord('${escapeJs(item.word.toLowerCase())}')">Sil</button>
+        </div>
+        <div class="word-tr">${escapeHtml(item.meaningTr || "")}</div>
+        ${item.sentenceEn ? `<div class="word-ctx">"${escapeHtml(item.sentenceEn)}"${item.sentenceTr ? `<div style="margin-top:4px; color:var(--text);">${escapeHtml(item.sentenceTr)}</div>` : ""}</div>` : ""}
+        <div class="book-meta" style="margin-top:6px;">${escapeHtml(item.bookTitle || "")} · ${escapeHtml(item.locationLabel || "")}</div>
+      </div>`).join("");
+  }
+}
+
+function requestOpenBook(bookId) {
+  const b = state.books.find(x => x.id === bookId);
+  if (!b) return;
+  pendingOpenBookId = bookId;
+  showToast(`"${b.fileName}" dosyasını seçin`);
+  document.getElementById("bookFileInput").click();
+}
+
+function removeBook(bookId) {
+  state.books = state.books.filter(b => b.id !== bookId);
+  if (state.lastOpenedBookId === bookId) state.lastOpenedBookId = state.books[0]?.id || null;
+  saveState();
+  renderHomeViews();
+}
+
+function deleteSavedWord(key) {
+  delete state.vocabulary[key];
+  saveState();
+  renderHomeViews();
+  refreshHighlightsInReader();
+}
+
+function clearAllData() {
+  if (!confirm("Kayıtlı kitap geçmişi ve kelimeler silinsin mi?")) return;
+  state = structuredClone(defaultState);
+  saveState();
+  renderHomeViews();
+  showToast("Tüm veriler temizlendi");
+}
+
+/* ==========================================================================
+   3. SIFIR KURULUMLU ZIP (EPUB) & SEÇİLEBİLİR METİN PDF AYIRICI
+   ========================================================================== */
+class ZipArchive {
+  constructor(arrayBuffer) {
+    this.view = new DataView(arrayBuffer);
+    this.bytes = new Uint8Array(arrayBuffer);
+    this.entries = new Map();
+  }
+
+  async parse() {
+    let eocd = -1;
+    for (let i = this.bytes.length - 22; i >= Math.max(0, this.bytes.length - 65557); i--) {
+      if (this.view.getUint32(i, true) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd === -1) throw new Error("Geçersiz EPUB/ZIP dosyası.");
+
+    const count = this.view.getUint16(eocd + 10, true);
+    let offset = this.view.getUint32(eocd + 16, true);
+    const dec = new TextDecoder("utf-8");
+
+    for (let i = 0; i < count; i++) {
+      if (this.view.getUint32(offset, true) !== 0x02014b50) break;
+      const method = this.view.getUint16(offset + 10, true);
+      const compSize = this.view.getUint32(offset + 20, true);
+      const nameLen = this.view.getUint16(offset + 28, true);
+      const extraLen = this.view.getUint16(offset + 30, true);
+      const commentLen = this.view.getUint16(offset + 32, true);
+      const localOffset = this.view.getUint32(offset + 42, true);
+
+      const fileName = dec.decode(this.bytes.subarray(offset + 46, offset + 46 + nameLen));
+      this.entries.set(fileName, { method, compSize, localOffset });
+      offset += 46 + nameLen + extraLen + commentLen;
+    }
+  }
+
+  async getBytes(fileName) {
+    const entry = this.entries.get(fileName);
+    if (!entry) return null;
+    const lh = entry.localOffset;
+    const fnLen = this.view.getUint16(lh + 26, true);
+    const exLen = this.view.getUint16(lh + 28, true);
+    const start = lh + 30 + fnLen + exLen;
+    const raw = this.bytes.subarray(start, start + entry.compSize);
+
+    if (entry.method === 0) return raw;
+    if (entry.method === 8) {
+      const ds = new DecompressionStream("deflate-raw");
+      const w = ds.writable.getWriter();
+      w.write(raw);
+      w.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    throw new Error("Desteklenmeyen sıkıştırma: " + entry.method);
+  }
+
+  async getText(fileName) {
+    const b = await this.getBytes(fileName);
+    return b ? new TextDecoder("utf-8").decode(b) : null;
+  }
+}
+
+function resolveRelPath(base, rel) {
+  const clean = decodeURIComponent(rel.split("#")[0]);
+  if (!base.includes("/")) return clean;
+  const stack = base.split("/");
+  stack.pop();
+  for (const part of clean.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") stack.pop();
+    else stack.push(part);
+  }
+  return stack.join("/");
+}
+
+/* Seçilebilir metin içeren PDF'lerden metin sayfa sayfa çıkarılır */
+async function extractSelectablePdfPages(arrayBuffer) {
+  const rawStr = new TextDecoder("latin1").decode(new Uint8Array(arrayBuffer));
+  const pages = [];
+
+  // PDF stream bloklarını tara ve FlateDecode akışlarını açmaya çalış
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let match;
+  const decodedStreams = [];
+
+  while ((match = streamRegex.exec(rawStr)) !== null) {
+    const content = match[1];
+    // Önce doğrudan metin operatörü içeriyor mu bak
+    if (content.includes("BT") && (content.includes("Tj") || content.includes("TJ"))) {
+      decodedStreams.push(content);
+      continue;
+    }
+    // FlateDecode deneyelim
+    try {
+      const bytes = new Uint8Array(content.length);
+      for (let i = 0; i < content.length; i++) bytes[i] = content.charCodeAt(i) & 0xff;
+      const ds = new DecompressionStream("deflate");
+      const w = ds.writable.getWriter();
+      w.write(bytes);
+      w.close();
+      const outBuf = await new Response(ds.readable).arrayBuffer();
+      const outText = new TextDecoder("latin1").decode(new Uint8Array(outBuf));
+      if (outText.includes("BT")) decodedStreams.push(outText);
+    } catch (e) {
+      // Sıkıştırılmamış veya farklı filtre olabilir
+    }
+  }
+
+  for (const st of decodedStreams) {
+    const lines = [];
+    const btBlocks = st.match(/BT[\s\S]*?ET/g) || [];
+    for (const block of btBlocks) {
+      const tjMatches = block.match(/\((?:\\.|[^\\)])*\)\s*Tj|\[[\s\S]*?\]\s*TJ/g) || [];
+      let lineBuf = "";
+      for (const op of tjMatches) {
+        const strParts = op.match(/\((?:\\.|[^\\)])*\)/g) || [];
+        for (const sp of strParts) {
+          let txt = sp.slice(1, -1)
+            .replace(/\\n/g, " ")
+            .replace(/\\r/g, " ")
+            .replace(/\\\(/g, "(")
+            .replace(/\\\)/g, ")")
+            .replace(/\\\\/g, "\\");
+          lineBuf += txt;
+        }
+      }
+      const cleaned = lineBuf.replace(/\s+/g, " ").trim();
+      if (cleaned.length > 1) lines.push(cleaned);
+    }
+    if (lines.length > 0) {
+      pages.push(lines.join("\n"));
+    }
+  }
+
+  if (pages.length === 0) {
+    throw new Error("Bu PDF'de seçilebilir metin katmanı bulunamadı (yalnızca seçilebilir metinli PDF desteklenir).");
+  }
+  return pages;
+}
+
+/* ==========================================================================
+   4. DOSYA YÜKLEME & OKUYUCUYA AKTARMA
+   ========================================================================== */
+document.getElementById("bookFileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+
+  const lower = file.name.toLowerCase();
+  try {
+    showToast("Dosya okunuyor...");
+    if (lower.endsWith(".epub")) {
+      await openEpubFile(file);
+    } else if (lower.endsWith(".pdf")) {
+      await openPdfFile(file);
+    } else {
+      alert("Lütfen .epub veya .pdf dosyası seçin.");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Dosya açılamadı: " + err.message);
+  }
+});
+
+function upsertBookRecord({ id, title, format, fileName, totalSections }) {
+  let existing = state.books.find(b => b.id === id || (b.fileName === fileName && b.format === format));
+  if (!existing) {
+    existing = {
+      id: id || ("bk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      title,
+      format,
+      fileName,
+      totalSections,
+      lastSection: 0,
+      lastScrollRatio: 0,
+      updatedAt: Date.now()
+    };
+    state.books.unshift(existing);
+  } else {
+    existing.title = title || existing.title;
+    existing.totalSections = totalSections;
+    existing.updatedAt = Date.now();
+  }
+  state.lastOpenedBookId = existing.id;
+  saveState();
+  return existing;
+}
+
+async function openEpubFile(file) {
+  const buf = await file.arrayBuffer();
+  const zip = new ZipArchive(buf);
+  await zip.parse();
+
+  const containerXml = await zip.getText("META-INF/container.xml");
+  if (!containerXml) throw new Error("EPUB container.xml bulunamadı.");
+  const parser = new DOMParser();
+  const cDoc = parser.parseFromString(containerXml, "application/xml");
+  const opfPath = cDoc.querySelector("rootfile")?.getAttribute("full-path");
+  if (!opfPath) throw new Error("OPF yolu bulunamadı.");
+
+  const opfXml = await zip.getText(opfPath);
+  const opfDoc = parser.parseFromString(opfXml, "application/xml");
+  const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || file.name.replace(/\.epub$/i, "");
+
+  const manifest = new Map();
+  opfDoc.querySelectorAll("manifest > item").forEach(el => {
+    manifest.set(el.getAttribute("id"), el.getAttribute("href"));
+  });
+
+  const spine = [];
+  opfDoc.querySelectorAll("spine > itemref").forEach((ref, idx) => {
+    const href = manifest.get(ref.getAttribute("idref"));
+    if (href) spine.push({ index: idx, path: resolveRelPath(opfPath, href), label: `Bölüm ${idx + 1}` });
+  });
+  if (!spine.length) throw new Error("EPUB içinde okunabilir bölüm yok.");
+
+  currentEpubSpine = spine;
+  currentPdfPages = [];
+  currentBookMeta = upsertBookRecord({
+    id: pendingOpenBookId,
+    title,
+    format: "EPUB",
+    fileName: file.name,
+    totalSections: spine.length
+  });
+  pendingOpenBookId = null;
+
+  const startSec = Math.min(spine.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
+  await renderEpubSection(zip, startSec, currentBookMeta.lastScrollRatio || 0);
+  showReaderScreen();
+}
+
+async function renderEpubSection(zip, secIdx, scrollRatio = 0) {
+  currentSectionIndex = secIdx;
+  const sec = currentEpubSpine[secIdx];
+  const rawHtml = await zip.getText(sec.path);
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rawHtml || "<p>İçerik boş</p>", "text/html");
+  doc.querySelectorAll("script, style, link").forEach(el => el.remove());
+
+  for (const img of doc.querySelectorAll("img")) {
+    const src = img.getAttribute("src");
+    if (src && !src.startsWith("http") && !src.startsWith("data:")) {
+      const bytes = await zip.getBytes(resolveRelPath(sec.path, src));
+      if (bytes) img.setAttribute("src", URL.createObjectURL(new Blob([bytes])));
+    }
+  }
+
+  wrapClickableWords(doc.body);
+  const bodyEl = document.getElementById("readerBody");
+  bodyEl.innerHTML = doc.body.innerHTML;
+  refreshHighlightsInReader();
+  syncPagerUi(currentEpubSpine.map(s => s.label), secIdx);
+  restoreScrollPosition(scrollRatio);
+  persistReadingProgress();
+}
+
+async function openPdfFile(file) {
+  const buf = await file.arrayBuffer();
+  const pages = await extractSelectablePdfPages(buf);
+  const title = file.name.replace(/\.pdf$/i, "");
+
+  currentPdfPages = pages;
+  currentEpubSpine = [];
+  currentBookMeta = upsertBookRecord({
+    id: pendingOpenBookId,
+    title,
+    format: "PDF",
+    fileName: file.name,
+    totalSections: pages.length
+  });
+  pendingOpenBookId = null;
+
+  const startPage = Math.min(pages.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
+  renderPdfPage(startPage, currentBookMeta.lastScrollRatio || 0);
+  showReaderScreen();
+}
+
+function renderPdfPage(pageIdx, scrollRatio = 0) {
+  currentSectionIndex = pageIdx;
+  const text = currentPdfPages[pageIdx] || "";
+  const paragraphs = text.split(/\n+/).filter(Boolean);
+  const container = document.createElement("div");
+  container.className = "pdf-page-block";
+  container.innerHTML = `<div class="pdf-page-tag">PDF Sayfa ${pageIdx + 1} / ${currentPdfPages.length} (Seçilebilir Metin)</div>`;
+
+  paragraphs.forEach(pText => {
+    const p = document.createElement("p");
+    p.textContent = pText;
+    wrapClickableWords(p);
+    container.appendChild(p);
+  });
+
+  const bodyEl = document.getElementById("readerBody");
+  bodyEl.innerHTML = "";
+  bodyEl.appendChild(container);
+  refreshHighlightsInReader();
+  syncPagerUi(currentPdfPages.map((_, i) => `Sayfa ${i + 1}`), pageIdx);
+  restoreScrollPosition(scrollRatio);
+  persistReadingProgress();
+}
+
+function showReaderScreen() {
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("readerView").style.display = "block";
+  document.getElementById("backHomeBtn").style.display = "inline-flex";
+  document.getElementById("headerTitle").textContent = currentBookMeta.title;
+}
+
+function closeReaderToHome() {
+  persistReadingProgress();
+  closePopup();
+  document.getElementById("readerView").style.display = "none";
+  document.getElementById("backHomeBtn").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("headerTitle").textContent = "LexiRead";
+  switchTab(state.settings.activeTab || "library");
+}
+
+function syncPagerUi(labels, idx) {
+  const sel = document.getElementById("sectionSelect");
+  sel.innerHTML = labels.map((lbl, i) => `<option value="${i}">${lbl} / ${labels.length}</option>`).join("");
+  sel.value = String(idx);
+  document.getElementById("prevSecBtn").disabled = idx <= 0;
+  document.getElementById("nextSecBtn").disabled = idx >= labels.length - 1;
+  document.getElementById("readerProgressLabel").textContent = `${currentBookMeta.title} · ${labels[idx]}`;
+}
+
+async function changeSection(delta) {
+  const total = currentBookMeta.format === "PDF" ? currentPdfPages.length : currentEpubSpine.length;
+  const next = currentSectionIndex + delta;
+  if (next < 0 || next >= total) return;
+  closePopup();
+  if (currentBookMeta.format === "PDF") renderPdfPage(next, 0);
+  else {
+    const zip = await getCurrentEpubZip();
+    if (zip) await renderEpubSection(zip, next, 0);
+  }
+}
+
+async function jumpSection(val) {
+  const idx = parseInt(val, 10);
+  if (isNaN(idx)) return;
+  closePopup();
+  if (currentBookMeta.format === "PDF") renderPdfPage(idx, 0);
+  else {
+    const zip = await getCurrentEpubZip();
+    if (zip) await renderEpubSection(zip, idx, 0);
+  }
+}
+
+let cachedZipFileRef = null;
+async function getCurrentEpubZip() {
+  return cachedZipFileRef;
+}
+
+// Dosya değiştiğinde zip referansını güncellemek için openEpubFile içinde saklayalım
+const origOpenEpub = openEpubFile;
+openEpubFile = async function(file) {
+  const buf = await file.arrayBuffer();
+  const zip = new ZipArchive(buf);
+  await zip.parse();
+  cachedZipFileRef = zip;
+
+  const containerXml = await zip.getText("META-INF/container.xml");
+  if (!containerXml) throw new Error("EPUB container.xml bulunamadı.");
+  const parser = new DOMParser();
+  const cDoc = parser.parseFromString(containerXml, "application/xml");
+  const opfPath = cDoc.querySelector("rootfile")?.getAttribute("full-path");
+  if (!opfPath) throw new Error("OPF yolu bulunamadı.");
+
+  const opfXml = await zip.getText(opfPath);
+  const opfDoc = parser.parseFromString(opfXml, "application/xml");
+  const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || file.name.replace(/\.epub$/i, "");
+
+  const manifest = new Map();
+  opfDoc.querySelectorAll("manifest > item").forEach(el => {
+    manifest.set(el.getAttribute("id"), el.getAttribute("href"));
+  });
+
+  const spine = [];
+  opfDoc.querySelectorAll("spine > itemref").forEach((ref, idx) => {
+    const href = manifest.get(ref.getAttribute("idref"));
+    if (href) spine.push({ index: idx, path: resolveRelPath(opfPath, href), label: `Bölüm ${idx + 1}` });
+  });
+  if (!spine.length) throw new Error("EPUB içinde okunabilir bölüm yok.");
+
+  currentEpubSpine = spine;
+  currentPdfPages = [];
+  currentBookMeta = upsertBookRecord({
+    id: pendingOpenBookId,
+    title,
+    format: "EPUB",
+    fileName: file.name,
+    totalSections: spine.length
+  });
+  pendingOpenBookId = null;
+
+  const startSec = Math.min(spine.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
+  await renderEpubSection(zip, startSec, currentBookMeta.lastScrollRatio || 0);
+  showReaderScreen();
+};
+
+function restoreScrollPosition(ratio) {
+  requestAnimationFrame(() => {
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: Math.round(maxScroll * (ratio || 0)), behavior: "instant" });
+  });
+}
+
+function persistReadingProgress() {
+  if (!currentBookMeta) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  currentBookMeta.lastSection = currentSectionIndex;
+  currentBookMeta.lastScrollRatio = Number(ratio.toFixed(3));
+  currentBookMeta.updatedAt = Date.now();
+  saveState();
+}
+
+let scrollSaveTimer = null;
+window.addEventListener("scroll", () => {
+  if (!currentBookMeta || document.getElementById("readerView").style.display === "none") return;
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(persistReadingProgress, 250);
+}, { passive: true });
+
+/* ==========================================================================
+   5. KELİME VURGULAMA, ÇEVİRİ VE KELİME KAYDETME
+   ========================================================================== */
+function wrapClickableWords(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeValue && n.nodeValue.trim().length > 0) nodes.push(n);
+  }
+  const regex = /([A-Za-z]+(?:['’][A-Za-z]+)?)/g;
+  for (const node of nodes) {
+    const txt = node.nodeValue;
+    if (!regex.test(txt)) continue;
+    regex.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    let m;
+    while ((m = regex.exec(txt)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      const span = document.createElement("span");
+      span.className = "lex-word";
+      span.dataset.wkey = m[0].toLowerCase();
+      span.textContent = m[0];
+      frag.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+}
+
+function refreshHighlightsInReader() {
+  const savedSet = new Set(Object.keys(state.vocabulary || {}));
+  document.querySelectorAll("#readerBody .lex-word").forEach(sp => {
+    sp.classList.toggle("saved-word", savedSet.has(sp.dataset.wkey));
+  });
+}
+
+document.getElementById("readerBody").addEventListener("click", async (e) => {
+  const sp = e.target.closest(".lex-word");
+  if (!sp) return;
+
+  if (activeSpanEl) activeSpanEl.classList.remove("active-word");
+  sp.classList.add("active-word");
+  activeSpanEl = sp;
+
+  const word = sp.textContent.trim();
+  const sentence = extractContextSentence(sp);
+  currentSelectionData = {
+    word,
+    wkey: word.toLowerCase(),
+    meaningTr: "",
+    sentenceEn: sentence,
+    sentenceTr: ""
+  };
+
+  openPopupLoading(word, sentence);
+  updateSaveButtonLabel();
+
+  const wTr = await translateEnToTr(word);
+  currentSelectionData.meaningTr = wTr;
+  document.getElementById("popupMeaning").textContent = wTr;
+
+  if (sentence) {
+    const sTr = await translateEnToTr(sentence);
+    currentSelectionData.sentenceTr = sTr;
+    document.getElementById("popupCtxTr").textContent = sTr;
+  }
+});
+
+function extractContextSentence(spanEl) {
+  const block = spanEl.closest("p, li, div, h1, h2, h3, blockquote") || spanEl.parentElement;
+  if (!block) return "";
+  const full = block.textContent.replace(/\s+/g, " ").trim();
+  if (full.length <= 240) return full;
+  const w = spanEl.textContent.trim();
+  const sents = full.match(/[^.!?]+[.!?]+/g) || [full];
+  return (sents.find(s => s.includes(w)) || full.slice(0, 240)).trim();
+}
+
+async function translateEnToTr(text) {
+  const key = text.trim().toLowerCase();
+  if (!key) return "";
+  if (state.translationCache[key]) return state.translationCache[key];
+
+  try {
+    const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
+    const r = await fetch(u);
+    if (r.ok) {
+      const d = await r.json();
+      const main = Array.isArray(d[0]) ? d[0].map(x => x[0]).join("") : "";
+      let extras = [];
+      if (Array.isArray(d[1])) {
+        d[1].forEach(g => { if (Array.isArray(g[1])) extras.push(...g[1].slice(0, 3)); });
+      }
+      extras = [...new Set(extras)].filter(x => x.toLowerCase() !== main.toLowerCase()).slice(0, 4);
+      const out = extras.length ? `${main} (${extras.join(", ")})` : main;
+      if (out) {
+        state.translationCache[key] = out;
+        saveState();
+        return out;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const mm = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|tr`);
+    if (mm.ok) {
+      const md = await mm.json();
+      const tr = md?.responseData?.translatedText;
+      if (tr) {
+        state.translationCache[key] = tr;
+        saveState();
+        return tr;
+      }
+    }
+  } catch (e) {}
+
+  return "Çeviri alınamadı (bağlantıyı kontrol edin).";
+}
+
+function openPopupLoading(word, sentence) {
+  document.getElementById("popupWord").textContent = word;
+  document.getElementById("popupMeaning").textContent = "Çevriliyor...";
+  const ctxBox = document.getElementById("popupCtxBox");
+  if (sentence && sentence.split(" ").length > 1) {
+    ctxBox.style.display = "block";
+    document.getElementById("popupCtxEn").textContent = `"${sentence}"`;
+    document.getElementById("popupCtxTr").textContent = "Cümle çevriliyor...";
+  } else {
+    ctxBox.style.display = "none";
+  }
+  document.getElementById("popupCard").classList.add("open");
+}
+
+function closePopup() {
+  document.getElementById("popupCard").classList.remove("open");
+  if (activeSpanEl) {
+    activeSpanEl.classList.remove("active-word");
+    activeSpanEl = null;
+  }
+}
+
+function updateSaveButtonLabel() {
+  const btn = document.getElementById("saveWordBtn");
+  if (!currentSelectionData) return;
+  const isSaved = Boolean(state.vocabulary[currentSelectionData.wkey]);
+  btn.textContent = isSaved ? "✓ Kaydedildi (Kaldır)" : "★ Kelimeyi Kaydet";
+  btn.className = isSaved ? "success" : "primary";
+}
+
+function toggleSaveCurrentWord() {
+  if (!currentSelectionData) return;
+  const { word, wkey, meaningTr, sentenceEn, sentenceTr } = currentSelectionData;
+  if (state.vocabulary[wkey]) {
+    delete state.vocabulary[wkey];
+    showToast(`"${word}" listeden çıkarıldı`);
+  } else {
+    const loc = currentBookMeta
+      ? `${currentBookMeta.format === "PDF" ? "Sayfa" : "Bölüm"} ${currentSectionIndex + 1}`
+      : "";
+    state.vocabulary[wkey] = {
+      word,
+      meaningTr: meaningTr || "",
+      sentenceEn: sentenceEn || "",
+      sentenceTr: sentenceTr || "",
+      bookTitle: currentBookMeta?.title || "",
+      locationLabel: loc,
+      count: 1,
+      updatedAt: Date.now()
+    };
+    showToast(`"${word}" kelime defterine eklendi`);
+  }
+  saveState();
+  updateSaveButtonLabel();
+  refreshHighlightsInReader();
+  renderHomeViews();
+}
+
+/* ==========================================================================
+   6. LLM ANALİZ JSON & AYAR İÇE/DIŞA AKTARIM
+   ========================================================================== */
+function buildLlmAnalysisPayload() {
+  const items = Object.values(state.vocabulary || {});
+  const totalSaved = items.length;
+  const avgLength = totalSaved
+    ? Number((items.reduce((a, b) => a + b.word.length, 0) / totalSaved).toFixed(1))
+    : 0;
+
+  return {
+    schema: "lexiread_llm_english_profile_v1",
+    exportedAt: new Date().toISOString(),
+    promptInstruction: "Aşağıdaki okuma ve bilinmeyen kelime verilerine göre kullanıcının tahmini İngilizce kelime düzeyini değerlendir, hangi kelime türlerine/yapılara odaklanması gerektiğini belirt ve çalışması gereken en önemli kelimeleri öncelik sırasıyla listele.",
+    summary: {
+      savedUnknownWordCount: totalSaved,
+      averageWordLength: avgLength,
+      booksTracked: state.books.map(b => ({
+        title: b.title,
+        format: b.format,
+        progressSection: b.lastSection + 1,
+        totalSections: b.totalSections
+      }))
+    },
+    targetWordsToStudy: items
+      .sort((a, b) => (b.count || 1) - (a.count || 1))
+      .map(w => ({
+        word: w.word,
+        meaningTr: w.meaningTr,
+        encounterCount: w.count || 1,
+        contextSentenceEn: w.sentenceEn,
+        contextSentenceTr: w.sentenceTr,
+        sourceBook: w.bookTitle,
+        location: w.locationLabel
+      }))
+  };
+}
+
+function openJsonModal() {
+  const payload = buildLlmAnalysisPayload();
+  document.getElementById("jsonOutputArea").value = JSON.stringify(payload, null, 2);
+  document.getElementById("jsonModal").classList.add("open");
+}
+
+function closeJsonModal() {
+  document.getElementById("jsonModal").classList.remove("open");
+}
+
+async function copyJsonOutput() {
+  const txt = document.getElementById("jsonOutputArea").value;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("JSON panoya kopyalandı");
+  } catch (e) {
+    document.getElementById("jsonOutputArea").select();
+    document.execCommand("copy");
+    showToast("JSON kopyalandı");
+  }
+}
+
+function downloadJsonOutput() {
+  const txt = document.getElementById("jsonOutputArea").value;
+  const blob = new Blob([txt], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lexiread-llm-analiz-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportVocabJson() {
+  const data = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    vocabulary: Object.values(state.vocabulary || {})
+  }, null, 2);
+  triggerDownload(data, `kelimelerim-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+function exportSettingsJson() {
+  const data = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    settings: state.settings,
+    books: state.books,
+    vocabulary: state.vocabulary,
+    lastOpenedBookId: state.lastOpenedBookId
+  }, null, 2);
+  triggerDownload(data, `lexiread-ayarlar-${new Date().toISOString().slice(0, 10)}.json`);
+  showToast("Ayarlar ve kütüphane JSON olarak indirildi");
+}
+
+function triggerDownload(content, filename) {
+  const blob = new Blob([content], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("importSettingsInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const imported = JSON.parse(text);
+    if (imported.settings) state.settings = { ...state.settings, ...imported.settings };
+    if (Array.isArray(imported.books)) state.books = imported.books;
+    if (imported.vocabulary && typeof imported.vocabulary === "object") {
+      state.vocabulary = { ...state.vocabulary, ...imported.vocabulary };
+    }
+    if (imported.lastOpenedBookId) state.lastOpenedBookId = imported.lastOpenedBookId;
+    saveState();
+    applyAppearance();
+    renderHomeViews();
+    refreshHighlightsInReader();
+    showToast("Ayarlar ve veriler içe aktarıldı");
+  } catch (err) {
+    alert("Geçersiz JSON dosyası: " + err.message);
+  }
+});
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function escapeJs(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+/* Başlangıç */
+applyAppearance();
+switchTab(state.settings.activeTab || "library");
+</script>
+</body>
+</html>

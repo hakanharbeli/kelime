@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>LexiTrainer — Akıllı Kelime & Chunk Çalıştırıcı</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131822;
+    --surface-2: #1b2230;
+    --surface-3: #242d3f;
+    --text: #eef2f9;
+    --text-muted: #94a3b8;
+    --accent: #5b8def;
+    --accent-soft: rgba(91, 141, 239, 0.16);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.16);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.16);
+    --radius: 16px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  body.light-theme {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-3: #e2e7f0;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.11);
+    --border: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.2);
+    --green: #059669;
+    --green-soft: rgba(5, 150, 105, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.13);
+    --red: #dc2626;
+    --red-soft: rgba(220, 38, 38, 0.12);
+    --purple: #7e22ce;
+    --purple-soft: rgba(126, 34, 206, 0.12);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* Üst Sabit Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .streak-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button, .btn-lbl {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 12px;
+    min-height: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:active, .btn-lbl:active {
+    transform: scale(0.96);
+  }
+
+  button.primary, .btn-lbl.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  button.purple {
+    background: var(--purple-soft);
+    color: var(--purple);
+    border-color: rgba(168, 85, 247, 0.38);
+  }
+
+  button.green {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  button.danger {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  /* Ana Kapsayıcı (iPad'de geniş, iPhone'da tam ekran) */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 14px calc(92px + env(safe-area-inset-bottom)) 14px;
+  }
+
+  /* Alt Sabit Navigasyon (iPhone & iPad Thumb Zone) */
+  nav.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 65;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) 10px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    flex: 1;
+    max-width: 210px;
+    min-height: 46px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 6px;
+  }
+
+  .nav-tab .ico {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .nav-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(91, 141, 239, 0.3);
+  }
+
+  .view-pane {
+    display: none;
+  }
+
+  .view-pane.active {
+    display: block;
+  }
+
+  /* Kartlar & Grid Yapıları */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border-strong);
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hero-actions button {
+    flex: 1;
+    min-width: 145px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  /* 4'lü Öğrenme Hunisi */
+  .funnel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 540px) {
+    .funnel-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .funnel-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .funnel-num {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .funnel-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* iPad 2 Sütunlu Yerleşim */
+  .ipad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .ipad-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  select.ui-select, input.ui-input, textarea.ui-textarea {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  select.ui-select:focus, input.ui-input:focus, textarea.ui-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  /* ==========================================================================
+     ÇALIŞMA ARENASI (STUDY ARENA)
+     ========================================================================== */
+  .mode-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .mode-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-pill {
+    white-space: nowrap;
+    padding: 7px 13px;
+    min-height: 36px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .mode-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .study-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 20px 18px;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    position: relative;
+    touch-action: pan-y;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .study-meta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .tag-chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .tag-chip.leech {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .study-center {
+    text-align: center;
+    margin: 18px 0;
+  }
+
+  .target-word {
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 6px 0;
+    word-break: break-word;
+  }
+
+  .audio-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+
+  .sentence-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    margin-top: 12px;
+  }
+
+  .sentence-box mark {
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 5px;
+  }
+
+  .sentence-tr {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .meaning-reveal {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--green);
+    margin: 10px 0 4px 0;
+  }
+
+  /* Etkileşimli Giriş (Cloze / Dictation / Tile Assembly) */
+  .answer-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    justify-content: center;
+  }
+
+  .answer-input-row input {
+    flex: 1;
+    max-width: 340px;
+    min-height: 44px;
+    font-size: 16px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .tile-bank, .tile-slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .tile-slots {
+    min-height: 44px;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+  }
+
+  .letter-tile {
+    min-width: 38px;
+    min-height: 40px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .letter-tile.used {
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  .mc-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 560px) {
+    .mc-options {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mc-btn {
+    min-height: 46px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .mc-btn.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .mc-btn.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* SM-2 4'lü Başparmak Değerlendirme Çubuğu */
+  .sm2-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .sm2-btn {
+    flex-direction: column;
+    min-height: 52px;
+    padding: 6px 4px;
+    gap: 2px;
+    border-radius: 13px;
+  }
+
+  .sm2-btn small {
+    font-size: 10.5px;
+    opacity: 0.85;
+    font-weight: 500;
+  }
+
+  /* ==========================================================================
+     CHUNK OLUŞTURUCU & CHUNK ÇALIŞTIRICI EKRANI
+     ========================================================================== */
+  .chunk-card-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .chunk-phrase {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--purple);
+  }
+
+  .chunk-tr {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  .chunk-example {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  /* Kelime Havuzu Liste Öğeleri */
+  .pool-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mastery-bar {
+    width: 72px;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .mastery-fill {
+    height: 100%;
+    background: var(--green);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.76);
+    z-index: 150;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  textarea.code-box {
+    width: 100%;
+    min-height: 220px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-3);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 250;
+    display: none;
+    box-shadow: var(--shadow);
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="brand-area">
+    <div class="logo-badge">LT</div>
+    <span class="brand-title">LexiTrainer</span>
+    <span class="streak-pill" id="streakBadge">🔥 0 Gün</span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="primary" onclick="openImportModal()">📥 JSON İçe Aktar</button>
+    <button type="button" onclick="openProgressModal()">📊 LLM Raporu</button>
+    <button type="button" onclick="toggleTheme()" id="themeBtn" aria-label="Tema">☀️</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ======================================================================
+       1. ÇALIŞMA MERKEZİ (DASHBOARD)
+       ====================================================================== -->
+  <section id="view-dashboard" class="view-pane active">
+    <div class="card hero-card">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title" id="dueHeadline">Bugün Çalışılacak 0 Kelime</h1>
+          <p class="hero-sub" id="dueSubline">Kitap okuyucudan aldığınız JSON listesini içe aktararak başlayın.</p>
+        </div>
+        <select id="bookFilterSelect" class="ui-select" onchange="onBookFilterChange()">
+          <option value="ALL">Tüm Kitaplar</option>
+        </select>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="primary" onclick="startStudySession('due')">▶ Kelime Çalışmasını Başlat</button>
+        <button type="button" class="purple" onclick="switchView('chunks')">🧩 Chunk Çalıştırıcı (<span id="chunkCountHero">0</span>)</button>
+        <button type="button" class="danger" id="leechStartBtn" style="display:none;" onclick="startStudySession('leech')">⚠️ Zorlanılanlar (<span id="leechCountHero">0</span>)</button>
+      </div>
+
+      <div class="funnel-grid">
+        <div class="funnel-box">
+          <div class="funnel-num" style="color:var(--accent);" id="cntNew">0</div>
+          <div class="funnel-lbl">Yeni Kelime</div>
+        </div>
+        <div class="funnel-box">
+          <div class="funnel-num" style="color:var(--amber);" id="cntLearning">0</div>
+          <div class="funnel-lbl">Öğreniliyor</div>
+        </div>
+        <div class="funnel-box">
+          <div class="funnel-num" style="color:var(--purple);" id="cntReview">0</div>
+          <div class="funnel-lbl">Pekişti</div>
+        </div>
+        <div class="funnel-box">
+          <div class="funnel-num" style="color:var(--green);" id="cntMastered">0</div>
+          <div class="funnel-lbl">Ustalaşıldı</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ipad-grid">
+      <div class="card">
+        <h3 style="margin:0 0 8px 0; font-size:15px;">⚡ Hızlı Başlangıç & Veri Aktarımı</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px 0;">
+          Okuyucu HTML'den kopyaladığınız metni (başındaki açıklama dahil) doğrudan yapıştırabilir veya <code>.json</code> dosyası seçebilirsiniz. Mevcut ilerlemeniz korunur.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="openImportModal()">📋 JSON Yapıştır / Dosya Seç</button>
+          <button type="button" onclick="loadSampleMusashi()">📖 Örnek Musashi Verisini Yükle (58)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px 0; font-size:15px;">🧠 LLM Destekli Chunk (Kalıp) Üretimi</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px 0;">
+          Zorlandığınız kelimeleri bağlam cümleleriyle birlikte LLM prompt'una dönüştürün; gelen kalıpları yapıştırıp edat ve karo dizme alıştırmaları yapın.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="purple" onclick="openChunkPromptModal()">✨ Chunk Oluşturucu JSON/Prompt</button>
+          <button type="button" onclick="openChunkImportModal()">📥 LLM Chunk Çıktısı Yapıştır</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. KELİME ÇALIŞMA ARENASI
+       ====================================================================== -->
+  <section id="view-arena" class="view-pane">
+    <div class="mode-pills" id="modePills">
+      <button type="button" class="mode-pill active" data-mode="smart" onclick="setStudyMode('smart')">✨ Akıllı Karma</button>
+      <button type="button" class="mode-pill" data-mode="flashcard" onclick="setStudyMode('flashcard')">🃏 Kart (3D)</button>
+      <button type="button" class="mode-pill" data-mode="cloze" onclick="setStudyMode('cloze')">✍️ Boşluk Doldur</button>
+      <button type="button" class="mode-pill" data-mode="dictation" onclick="setStudyMode('dictation')">🎧 Dinle &amp; Yaz</button>
+      <button type="button" class="mode-pill" data-mode="mc" onclick="setStudyMode('mc')">🎯 Çoktan Seçmeli</button>
+    </div>
+
+    <div id="arenaContent"></div>
+  </section>
+
+  <!-- ======================================================================
+       3. CHUNK OLUŞTURUCU & CHUNK ÇALIŞTIRICI
+       ====================================================================== -->
+  <section id="view-chunks" class="view-pane">
+    <div class="card">
+      <div class="hero-top">
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:18px;">🧩 Chunk &amp; Eşdizimlilik (Collocation) Stüdyosu</h2>
+          <p class="hero-sub">Kelimeleri tek tek değil, kitaptaki bağlamına uygun doğal kalıplarıyla öğrenin.</p>
+        </div>
+      </div>
+
+      <div class="hero-actions" style="margin-top:12px;">
+        <button type="button" class="purple" onclick="openChunkPromptModal()">1️⃣ Chunk Oluşturucu JSON (LLM Prompt)</button>
+        <button type="button" class="primary" onclick="openChunkImportModal()">2️⃣ LLM JSON Çıktısını Yapıştır</button>
+        <button type="button" class="green" onclick="startChunkPractice()">3️⃣ Chunk Çalışmasını Başlat (<span id="chunkDueBadge">0</span>)</button>
+      </div>
+    </div>
+
+    <div id="chunkPracticeArea"></div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; font-size:15px;">Kayıtlı Kalıplar (<span id="totalChunksLabel">0</span>)</h3>
+        <input type="text" id="chunkSearchInput" class="ui-input" placeholder="Kalıp veya kelime ara..." oninput="renderChunkList()">
+      </div>
+      <div id="chunkListContainer"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       4. KELİME HAVUZU & YEDEKLEME
+       ====================================================================== -->
+  <section id="view-pool" class="view-pane">
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="poolSearch" class="ui-input" style="flex:1; min-width:180px;" placeholder="İngilizce kelime veya Türkçe anlam ara..." oninput="renderPool()">
+        <select id="poolStatusFilter" class="ui-select" onchange="renderPool()">
+          <option value="all">Tüm Durumlar</option>
+          <option value="due">Tekrar Zamanı Gelenler</option>
+          <option value="leech">Zorlanılan (Leech)</option>
+          <option value="new">Yeni</option>
+          <option value="learning">Öğreniliyor</option>
+          <option value="mastered">Ustalaşıldı</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="exportFullBackup()">💾 Tam Yedek İndir (.json)</button>
+        <button type="button" onclick="openProgressModal()">🤖 LLM İlerleme Analizi JSON</button>
+        <button type="button" class="danger" onclick="resetAllProgress()">🗑️ Tüm Verileri Sıfırla</button>
+      </div>
+    </div>
+
+    <div id="poolList"></div>
+  </section>
+
+</div>
+
+<!-- ALT NAVİGASYON -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')">
+    <span class="ico">🏠</span><span>Merkez</span>
+  </button>
+  <button type="button" class="nav-tab" data-view="arena" onclick="switchView('arena')">
+    <span class="ico">🧠</span><span>Kelime Çalış</span>
+  </button>
+  <button type="button" class="nav-tab" data-view="chunks" onclick="switchView('chunks')">
+    <span class="ico">🧩</span><span>Chunk</span>
+  </button>
+  <button type="button" class="nav-tab" data-view="pool" onclick="switchView('pool')">
+    <span class="ico">📚</span><span>Havuz (<span id="navPoolCount">0</span>)</span>
+  </button>
+</nav>
+
+<!-- ==========================================================================
+     MODALLAR (JSON İÇE AKTAR, CHUNK PROMPT, CHUNK YAPIŞTIR, LLM RAPORU)
+     ========================================================================== -->
+<!-- 1. JSON İçe Aktar Modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong>📥 Okuyucu JSON veya Yedek İçe Aktar</strong>
+      <button type="button" style="min-height:34px; padding:4px 10px;" onclick="closeModal('importModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        Okuyucudan kopyaladığınız metni aşağıya yapıştırın (başındaki Türkçe cümleyi silmenize gerek yok, otomatik ayıklanır) veya <code>.json</code> dosyası seçin.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <label for="jsonFileInput" class="btn-lbl">📁 .json Dosyası Seç</label>
+        <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain">
+        <button type="button" class="primary" onclick="processPastedJson()">✓ Yapıştırılanı İçe Aktar</button>
+      </div>
+      <textarea id="importTextarea" class="code-box" placeholder='{"schema": "lexiread_llm_english_profile_v1", "targetWordsToStudy": [...]}'></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Chunk Oluşturucu JSON / Prompt Modal -->
+<div class="modal-backdrop" id="chunkPromptModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong>✨ Chunk Oluşturucu JSON &amp; LLM Prompt</strong>
+      <button type="button" style="min-height:34px; padding:4px 10px;" onclick="closeModal('chunkPromptModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        Bu metni kopyalayıp ChatGPT / Claude / Gemini'ye yapıştırın. LLM size kelimelerin kitaptaki bağlamına uygun doğal kalıpları (chunk) katı JSON formatında verecektir.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+        <select id="chunkBatchFilter" class="ui-select" onchange="refreshChunkPromptPreview()">
+          <option value="priority">Öncelikli 12 Kelime (Yeni / Zorlanılan)</option>
+          <option value="no_chunk">Henüz Chunk Üretilmemiş İlk 15 Kelime</option>
+          <option value="leech">Sadece Zorlanılan (Leech) Kelimeler</option>
+          <option value="all">Tüm Kelimeler (Maks. 25)</option>
+        </select>
+        <select id="chunkStyleSelect" class="ui-select" onchange="refreshChunkPromptPreview()">
+          <option value="balanced">Dengeli (Edebi + Günlük Kullanım)</option>
+          <option value="literary">Kitap / Edebi &amp; Akademik Kalıplar</option>
+          <option value="spoken">Günlük Konuşma &amp; Akıcı İfadeler</option>
+        </select>
+        <button type="button" class="primary" onclick="copyTextFromId('chunkPromptOutput', 'Prompt + JSON panoya kopyalandı')">📋 Promptu Kopyala</button>
+      </div>
+      <textarea id="chunkPromptOutput" class="code-box" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Chunk LLM Çıktısı Yapıştırma Modal -->
+<div class="modal-backdrop" id="chunkImportModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong>📥 LLM'den Gelen Chunk JSON Çıktısını Yükle</strong>
+      <button type="button" style="min-height:34px; padding:4px 10px;" onclick="closeModal('chunkImportModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        LLM'in ürettiği yanıtı olduğu gibi aşağıya yapıştırın. Kod blokları veya açıklama metinleri otomatik temizlenir.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" class="primary" onclick="importChunksFromTextarea()">✓ Chunk Listesini Kaydet</button>
+      </div>
+      <textarea id="chunkImportTextarea" class="code-box" placeholder='LLM yanıtını buraya yapıştırın...'></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 4. LLM İlerleme Analiz Raporu Modal -->
+<div class="modal-backdrop" id="progressModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong>📊 LLM İngilizce Gelişim &amp; İlerleme Raporu</strong>
+      <button type="button" style="min-height:34px; padding:4px 10px;" onclick="closeModal('progressModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+        Çalışma performansınızı, tepki sürelerinizi ve takıldığınız kelimeleri içeren bu JSON'u herhangi bir LLM'e vererek seviye değerlendirmesi ve çalışma programı alabilirsiniz.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <button type="button" class="primary" onclick="copyTextFromId('progressJsonOutput', 'İlerleme JSON kopyalandı')">📋 Kopyala</button>
+        <button type="button" onclick="downloadProgressJson()">💾 .json İndir</button>
+      </div>
+      <textarea id="progressJsonOutput" class="code-box" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. VERİ MODELİ & KALICI HAFIZA (localStorage)
+   ========================================================================== */
+const DB_KEY = "lexitrainer_v1_db";
+const DAY_MS = 86400000;
+const MIN_MS = 60000;
+
+const defaultDB = {
+  theme: "dark",
+  streak: { count: 0, lastDate: null },
+  words: {},   // key: lowercase word
+  chunks: {},  // key: chunkId
+  sessionStats: { reviewedToday: 0, correctToday: 0, date: todayStr() }
+};
+
+let db = loadDB();
+let activeBookFilter = "ALL";
+let studyMode = "smart";
+let studyQueue = [];
+let currentCard = null;
+let cardStartTime = 0;
+let cardFlipped = false;
+let tileBuilt = [];
+let tilePool = [];
+let speechUnlocked = false;
+
+// Chunk çalışma durumu
+let chunkQueue = [];
+let currentChunk = null;
+let chunkStepMode = "gap"; // 'gap' | 'tiles'
+let chunkTileBuilt = [];
+let chunkTilePool = [];
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return structuredClone(defaultDB);
+    const parsed = JSON.parse(raw);
+    const merged = {
+      theme: parsed.theme || "dark",
+      streak: parsed.streak || { count: 0, lastDate: null },
+      words: parsed.words || {},
+      chunks: parsed.chunks || {},
+      sessionStats: parsed.sessionStats || { reviewedToday: 0, correctToday: 0, date: todayStr() }
+    };
+    if (merged.sessionStats.date !== todayStr()) {
+      merged.sessionStats = { reviewedToday: 0, correctToday: 0, date: todayStr() };
+    }
+    return merged;
+  } catch (e) {
+    return structuredClone(defaultDB);
+  }
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  } catch (e) {
+    toast("Cihaz hafızası dolu.");
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = "none"; }, 2300);
+}
+
+function applyTheme() {
+  document.body.classList.toggle("light-theme", db.theme === "light");
+  document.getElementById("themeBtn").textContent = db.theme === "light" ? "🌙" : "☀️";
+}
+
+function toggleTheme() {
+  db.theme = db.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  saveDB();
+}
+
+function recordDailyActivity(isCorrect) {
+  const today = todayStr();
+  if (db.sessionStats.date !== today) {
+    db.sessionStats = { reviewedToday: 0, correctToday: 0, date: today };
+  }
+  db.sessionStats.reviewedToday++;
+  if (isCorrect) db.sessionStats.correctToday++;
+
+  if (db.streak.lastDate !== today) {
+    const yesterday = new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
+    db.streak.count = (db.streak.lastDate === yesterday) ? (db.streak.count + 1) : 1;
+    db.streak.lastDate = today;
+  }
+  updateStreakBadge();
+}
+
+function updateStreakBadge() {
+  document.getElementById("streakBadge").textContent = `🔥 ${db.streak.count || 0} Gün`;
+}
+
+/* ==========================================================================
+   2. iOS / iPadOS UYUMLU SES MOTORU (Web Speech API)
+   ========================================================================== */
+function unlockIosSpeech() {
+  if (speechUnlocked || !("speechSynthesis" in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance("");
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+    speechUnlocked = true;
+  } catch (e) {}
+}
+
+document.addEventListener("touchstart", unlockIosSpeech, { once: true, passive: true });
+document.addEventListener("click", unlockIosSpeech, { once: true });
+
+function speakEnglish(text, rate = 1.0) {
+  if (!text) return;
+  if (!("speechSynthesis" in window)) {
+    toast("Bu tarayıcı sesli okumayı desteklemiyor.");
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang === "en-US" && v.localService)
+      || voices.find(v => v.lang && v.lang.startsWith("en-"))
+      || null;
+    if (enVoice) utter.voice = enVoice;
+    utter.lang = "en-US";
+    utter.rate = rate;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    toast("Ses oynatılamadı.");
+  }
+}
+
+/* ==========================================================================
+   3. SM-2 ARALIKLI TEKRAR ALGORİTMASI & DURUM SINIFLANDIRMA
+   ========================================================================== */
+function getWordStatus(w) {
+  if (!w.reps || w.reps === 0) return "new";
+  if (w.intervalDays >= 14 && w.mastery >= 80) return "mastered";
+  if (w.intervalDays >= 3) return "review";
+  return "learning";
+}
+
+function isWordDue(w, now = Date.now()) {
+  return !w.nextReview || w.nextReview <= now;
+}
+
+function applySm2Rating(item, quality) {
+  // quality: 1 = Unuttum, 2 = Zor, 3 = İyi, 4 = Kolay
+  const now = Date.now();
+  let ease = item.ease || 2.5;
+  let reps = item.reps || 0;
+  let intervalDays = item.intervalDays || 0;
+  let lapses = item.lapses || 0;
+
+  if (quality === 1) {
+    reps = 0;
+    lapses += 1;
+    intervalDays = 0;
+    ease = Math.max(1.3, ease - 0.2);
+    item.nextReview = now + 2 * MIN_MS; // 2 dakika sonra tekrar
+  } else if (quality === 2) {
+    reps = Math.max(1, reps);
+    intervalDays = intervalDays < 1 ? 0.5 : intervalDays * 1.2;
+    ease = Math.max(1.3, ease - 0.12);
+    item.nextReview = now + Math.round(intervalDays * DAY_MS);
+  } else if (quality === 3) {
+    if (reps === 0) intervalDays = 1;
+    else if (reps === 1) intervalDays = 3;
+    else intervalDays = Math.round(intervalDays * ease * 10) / 10;
+    reps += 1;
+    item.nextReview = now + Math.round(intervalDays * DAY_MS);
+  } else if (quality === 4) {
+    if (reps === 0) intervalDays = 4;
+    else intervalDays = Math.round(Math.max(2, intervalDays) * ease * 1.3 * 10) / 10;
+    reps += 1;
+    ease = Math.min(3.0, ease + 0.12);
+    item.nextReview = now + Math.round(intervalDays * DAY_MS);
+  }
+
+  item.ease = Number(ease.toFixed(2));
+  item.reps = reps;
+  item.intervalDays = intervalDays;
+  item.lapses = lapses;
+  item.lastReviewed = now;
+
+  // Ustalaşma puanı (0 - 100)
+  const delta = quality === 1 ? -22 : quality === 2 ? 8 : quality === 3 ? 18 : 28;
+  item.mastery = Math.min(100, Math.max(0, (item.mastery || 0) + delta));
+}
+
+function previewIntervals(item) {
+  const ease = item.ease || 2.5;
+  const reps = item.reps || 0;
+  const iv = item.intervalDays || 0;
+  const hard = iv < 1 ? "12sa" : Math.round(iv * 1.2) + "g";
+  const good = reps === 0 ? "1g" : reps === 1 ? "3g" : Math.round(iv * ease) + "g";
+  const easy = reps === 0 ? "4g" : Math.round(Math.max(2, iv) * ease * 1.3) + "g";
+  return { again: "2dk", hard, good, easy };
+}
+
+/* ==========================================================================
+   4. JSON AYRIŞTIRMA VE İÇE AKTARMA (OKUYUCU + YEDEK + ÖRNEK VERİ)
+   ========================================================================== */
+function extractJsonObject(rawText) {
+  const cleaned = rawText
+    .replace(/```json\s*/gi, "")
+    .replace(/```\s*/g, "")
+    .trim();
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+    throw new Error("Metin içinde geçerli JSON nesnesi bulunamadı.");
+  }
+  return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+}
+
+function ingestLexiJson(obj) {
+  let added = 0;
+  let updated = 0;
+
+  // 1. Tam yedek dosyası ise
+  if (obj.words && typeof obj.words === "object" && !Array.isArray(obj.words)) {
+    Object.entries(obj.words).forEach(([k, val]) => {
+      if (!db.words[k]) {
+        db.words[k] = val;
+        added++;
+      } else {
+        db.words[k] = { ...val, ...db.words[k] };
+        updated++;
+      }
+    });
+    if (obj.chunks && typeof obj.chunks === "object") {
+      db.chunks = { ...obj.chunks, ...db.chunks };
+    }
+    saveDB();
+    refreshAllUI();
+    return { added, updated };
+  }
+
+  // 2. Okuyucu JSON (lexiread_llm_english_profile_v1 veya targetWordsToStudy / vocabulary)
+  const list = Array.isArray(obj.targetWordsToStudy)
+    ? obj.targetWordsToStudy
+    : Array.isArray(obj.vocabulary)
+    ? obj.vocabulary
+    : Array.isArray(obj)
+    ? obj
+    : null;
+
+  if (!list) {
+    throw new Error("JSON içinde 'targetWordsToStudy' veya kelime listesi bulunamadı.");
+  }
+
+  const now = Date.now();
+  list.forEach((entry, idx) => {
+    const rawWord = String(entry.word || "").trim();
+    if (!rawWord) return;
+    const key = rawWord.toLowerCase();
+    const enc = Number(entry.encounterCount || entry.count || 1);
+
+    if (!db.words[key]) {
+      db.words[key] = {
+        key,
+        word: rawWord,
+        meaningTr: String(entry.meaningTr || "").trim(),
+        contextSentenceEn: String(entry.contextSentenceEn || entry.sentenceEn || "").trim(),
+        contextSentenceTr: String(entry.contextSentenceTr || entry.sentenceTr || "").trim(),
+        sourceBook: String(entry.sourceBook || entry.bookTitle || "Genel").trim(),
+        location: String(entry.location || entry.locationLabel || "").trim(),
+        encounterCount: enc,
+        ease: 2.5,
+        reps: 0,
+        intervalDays: 0,
+        lapses: 0,
+        mastery: 0,
+        avgResponseSec: null,
+        totalReviews: 0,
+        nextReview: now - (enc * 1000) + idx, // Çok karşılaşılanlar öne gelir
+        addedAt: now
+      };
+      added++;
+    } else {
+      const ex = db.words[key];
+      ex.encounterCount = Math.max(ex.encounterCount || 1, enc);
+      if (!ex.meaningTr && entry.meaningTr) ex.meaningTr = entry.meaningTr;
+      if (!ex.contextSentenceEn && entry.contextSentenceEn) ex.contextSentenceEn = entry.contextSentenceEn;
+      if (!ex.contextSentenceTr && entry.contextSentenceTr) ex.contextSentenceTr = entry.contextSentenceTr;
+      if (entry.sourceBook) ex.sourceBook = entry.sourceBook;
+      if (entry.location) ex.location = entry.location;
+      updated++;
+    }
+  });
+
+  saveDB();
+  refreshAllUI();
+  return { added, updated };
+}
+
+function processPastedJson() {
+  const txt = document.getElementById("importTextarea").value;
+  if (!txt.trim()) {
+    toast("Lütfen JSON metni yapıştırın.");
+    return;
+  }
+  try {
+    const parsed = extractJsonObject(txt);
+    const res = ingestLexiJson(parsed);
+    document.getElementById("importTextarea").value = "";
+    closeModal("importModal");
+    toast(`${res.added} yeni kelime eklendi, ${res.updated} güncellendi.`);
+  } catch (err) {
+    alert("JSON Hatası: " + err.message);
+  }
+}
+
+document.getElementById("jsonFileInput").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const text = await f.text();
+    const parsed = extractJsonObject(text);
+    const res = ingestLexiJson(parsed);
+    closeModal("importModal");
+    toast(`${res.added} yeni kelime eklendi, ${res.updated} güncellendi.`);
+  } catch (err) {
+    alert("Dosya okunamadı: " + err.message);
+  }
+});
+
+/* ==========================================================================
+   5. NAVİGASYON VE DASHBOARD GÜNCELLEME
+   ========================================================================== */
+function switchView(viewName) {
+  document.querySelectorAll(".view-pane").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + viewName).classList.add("active");
+
+  document.querySelectorAll(".nav-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.view === viewName);
+  });
+
+  if (viewName === "arena" && !currentCard) {
+    startStudySession("due", true);
+  }
+  if (viewName === "chunks") {
+    renderChunkList();
+  }
+  if (viewName === "pool") {
+    renderPool();
+  }
+}
+
+function getFilteredWords() {
+  const all = Object.values(db.words || {});
+  if (activeBookFilter === "ALL") return all;
+  return all.filter(w => w.sourceBook === activeBookFilter);
+}
+
+function onBookFilterChange() {
+  activeBookFilter = document.getElementById("bookFilterSelect").value;
+  refreshAllUI();
+}
+
+function refreshAllUI() {
+  applyTheme();
+  updateStreakBadge();
+
+  const allWords = Object.values(db.words || {});
+  document.getElementById("navPoolCount").textContent = String(allWords.length);
+
+  // Kitap filtresi seçenekleri
+  const books = [...new Set(allWords.map(w => w.sourceBook).filter(Boolean))];
+  const sel = document.getElementById("bookFilterSelect");
+  const prevVal = activeBookFilter;
+  sel.innerHTML = `<option value="ALL">Tüm Kitaplar (${allWords.length})</option>` +
+    books.map(b => `<option value="${escHtml(b)}">${escHtml(b)}</option>`).join("");
+  if (books.includes(prevVal)) sel.value = prevVal;
+  else { sel.value = "ALL"; activeBookFilter = "ALL"; }
+
+  const filtered = getFilteredWords();
+  const now = Date.now();
+  const dueWords = filtered.filter(w => isWordDue(w, now));
+  const leechWords = filtered.filter(w => (w.lapses || 0) >= 3);
+
+  let cNew = 0, cLearn = 0, cRev = 0, cMast = 0;
+  filtered.forEach(w => {
+    const st = getWordStatus(w);
+    if (st === "new") cNew++;
+    else if (st === "learning") cLearn++;
+    else if (st === "review") cRev++;
+    else cMast++;
+  });
+
+  document.getElementById("cntNew").textContent = String(cNew);
+  document.getElementById("cntLearning").textContent = String(cLearn);
+  document.getElementById("cntReview").textContent = String(cRev);
+  document.getElementById("cntMastered").textContent = String(cMast);
+
+  document.getElementById("dueHeadline").textContent = dueWords.length > 0
+    ? `Bugün Tekrar Edilecek ${dueWords.length} Kelime`
+    : (filtered.length > 0 ? "Harika! Bugünkü Tüm Tekrarlar Tamamlandı" : "Henüz Kelime Yüklenmedi");
+
+  const estMin = Math.max(1, Math.round(dueWords.length * 0.35));
+  document.getElementById("dueSubline").textContent = dueWords.length > 0
+    ? `Tahmini süre: ~${estMin} dk · Bugün ${db.sessionStats.reviewedToday} tekrar yapıldı.`
+    : (filtered.length > 0 ? "İsterseniz tüm havuzdan serbest pratik yapabilirsiniz." : "Okuyucu HTML'den aldığınız JSON'u içe aktararak başlayın.");
+
+  const leechBtn = document.getElementById("leechStartBtn");
+  if (leechWords.length > 0) {
+    leechBtn.style.display = "inline-flex";
+    document.getElementById("leechCountHero").textContent = String(leechWords.length);
+  } else {
+    leechBtn.style.display = "none";
+  }
+
+  const allChunks = Object.values(db.chunks || {});
+  const dueChunks = allChunks.filter(c => isWordDue(c, now));
+  document.getElementById("chunkCountHero").textContent = String(allChunks.length);
+  document.getElementById("chunkDueBadge").textContent = String(dueChunks.length || allChunks.length);
+  document.getElementById("totalChunksLabel").textContent = String(allChunks.length);
+}
+
+/* ==========================================================================
+   6. KELİME ÇALIŞMA ARENASI & 5 BİLİŞSEL ÇALIŞMA MODU
+   ========================================================================== */
+function setStudyMode(mode) {
+  studyMode = mode;
+  document.querySelectorAll("#modePills .mode-pill").forEach(p => {
+    p.classList.toggle("active", p.dataset.mode === mode);
+  });
+  if (currentCard) renderCurrentStudyCard();
+}
+
+function startStudySession(filterType = "due", silentSwitch = false) {
+  const words = getFilteredWords();
+  const now = Date.now();
+  let selected = [];
+
+  if (filterType === "leech") {
+    selected = words.filter(w => (w.lapses || 0) >= 3);
+  } else {
+    selected = words.filter(w => isWordDue(w, now));
+    if (selected.length === 0 && words.length > 0) {
+      // Vadesi gelen yoksa en düşük ustalaşma puanlı 15 kelimeyi serbest tekrara al
+      selected = [...words].sort((a, b) => (a.mastery || 0) - (b.mastery || 0)).slice(0, 15);
+    }
+  }
+
+  // Öncelik: Yüksek encounterCount ve düşük mastery
+  studyQueue = selected.sort((a, b) =>
+    ((b.encounterCount || 1) - (a.encounterCount || 1)) ||
+    ((a.mastery || 0) - (b.mastery || 0))
+  );
+
+  if (!silentSwitch) switchView("arena");
+  loadNextCard();
+}
+
+function loadNextCard() {
+  if (studyQueue.length === 0) {
+    document.getElementById("arenaContent").innerHTML = `
+      <div class="card" style="text-align:center; padding:34px 18px;">
+        <div style="font-size:38px; margin-bottom:8px;">🎉</div>
+        <h2 style="margin:0 0 6px 0;">Oturum Tamamlandı!</h2>
+        <p style="color:var(--text-muted); font-size:14px; margin:0 0 18px 0;">
+          Bugün toplam <strong>${db.sessionStats.reviewedToday}</strong> kelime tekrar ettiniz.
+        </p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="startStudySession('practice')">🔄 Serbest Tekrar Başlat</button>
+          <button type="button" class="purple" onclick="switchView('chunks')">🧩 Chunk Çalışmasına Geç</button>
+        </div>
+      </div>`;
+    currentCard = null;
+    refreshAllUI();
+    return;
+  }
+
+  currentCard = studyQueue.shift();
+  cardStartTime = performance.now();
+  cardFlipped = false;
+  tileBuilt = [];
+  tilePool = buildShuffledLetterTiles(currentCard.word);
+  renderCurrentStudyCard();
+}
+
+function resolveEffectiveMode(wordObj) {
+  if (studyMode !== "smart") return studyMode;
+  const st = getWordStatus(wordObj);
+  if (st === "new") return wordObj.contextSentenceEn ? "cloze" : "flashcard";
+  if (st === "learning") return "mc";
+  if (st === "review") return "dictation";
+  return "cloze";
+}
+
+function renderCurrentStudyCard() {
+  if (!currentCard) return;
+  const w = currentCard;
+  const mode = resolveEffectiveMode(w);
+  const isLeech = (w.lapses || 0) >= 3;
+  const linkedChunks = Object.values(db.chunks || {}).filter(c => c.parentKey === w.key);
+
+  const metaHtml = `
+    <div class="study-meta-top">
+      <div>
+        <span class="tag-chip">${escHtml(w.sourceBook || "Kitap")} ${w.location ? "· " + escHtml(w.location) : ""}</span>
+        ${isLeech ? `<span class="tag-chip leech">⚠️ Zorlanılan (${w.lapses} hata)</span>` : ""}
+      </div>
+      <span>Kalan: <strong>${studyQueue.length + 1}</strong></span>
+    </div>`;
+
+  let bodyHtml = "";
+
+  if (mode === "flashcard") {
+    bodyHtml = renderFlashcardMode(w, linkedChunks);
+  } else if (mode === "cloze") {
+    bodyHtml = renderClozeMode(w);
+  } else if (mode === "dictation") {
+    bodyHtml = renderDictationMode(w);
+  } else if (mode === "mc") {
+    bodyHtml = renderMultipleChoiceMode(w);
+  }
+
+  document.getElementById("arenaContent").innerHTML = `
+    <div class="study-card" id="activeStudyCard">
+      ${metaHtml}
+      ${bodyHtml}
+      ${renderSm2Footer(w)}
+    </div>`;
+
+  bindSwipeGestures();
+}
+
+function renderFlashcardMode(w, linkedChunks) {
+  const highlightedEn = highlightWordInSentence(w.contextSentenceEn, w.word);
+  if (!cardFlipped) {
+    return `
+      <div class="study-center" onclick="flipCard()">
+        <div style="font-size:12px; color:var(--text-muted);">Kartı çevirmek için dokunun</div>
+        <div class="target-word">${escHtml(w.word)}</div>
+        <div class="audio-row" onclick="event.stopPropagation()">
+          <button type="button" onclick="speakEnglish('${escJs(w.word)}', 1.0)">🔊 Dinle</button>
+          <button type="button" onclick="speakEnglish('${escJs(w.word)}', 0.72)">🐢 Yavaş</button>
+        </div>
+        ${highlightedEn ? `<div class="sentence-box">${highlightedEn}</div>` : ""}
+      </div>`;
+  }
+
+  return `
+    <div class="study-center">
+      <div class="target-word" style="font-size:24px;">${escHtml(w.word)}</div>
+      <div class="meaning-reveal">${escHtml(w.meaningTr)}</div>
+      <div class="audio-row">
+        <button type="button" onclick="speakEnglish('${escJs(w.word)}', 1.0)">🔊 Kelime</button>
+        ${w.contextSentenceEn ? `<button type="button" onclick="speakEnglish('${escJs(w.contextSentenceEn)}', 0.95)">🗣️ Cümleyi Dinle</button>` : ""}
+      </div>
+      ${highlightedEn ? `
+        <div class="sentence-box">
+          ${highlightedEn}
+          ${w.contextSentenceTr ? `<div class="sentence-tr">${escHtml(w.contextSentenceTr)}</div>` : ""}
+        </div>` : ""}
+      ${linkedChunks.length > 0 ? `
+        <div style="margin-top:10px; text-align:left; background:var(--purple-soft); border:1px solid rgba(168,85,247,0.3); border-radius:11px; padding:9px 11px;">
+          <div style="font-size:11px; font-weight:700; color:var(--purple); margin-bottom:4px;">🧩 Bağlı Kalıplar (Chunks)</div>
+          ${linkedChunks.map(c => `<div style="font-size:12.5px;"><strong>${escHtml(c.chunk)}</strong> — ${escHtml(c.meaningTr)}</div>`).join("")}
+        </div>` : ""}
+    </div>`;
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  renderCurrentStudyCard();
+}
+
+function renderClozeMode(w) {
+  const clozeHtml = maskWordInSentence(w.contextSentenceEn, w.word);
+  return `
+    <div class="study-center">
+      <span class="tag-chip" style="color:var(--accent);">✍️ Bağlamdan Boşluk Doldurma</span>
+      <div class="meaning-reveal" style="font-size:16px; margin-top:10px;">${escHtml(w.meaningTr)}</div>
+      <div class="sentence-box" style="font-size:16px;">${clozeHtml}</div>
+
+      <div class="answer-input-row">
+        <input type="text" id="typedAnswerInput" class="ui-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Eksik kelimeyi yazın..." onkeydown="if(event.key==='Enter') checkTypedAnswer()">
+        <button type="button" class="primary" onclick="checkTypedAnswer()">Kontrol</button>
+      </div>
+
+      ${renderTileHelperHtml()}
+      <div id="exerciseFeedback" style="margin-top:10px;"></div>
+    </div>`;
+}
+
+function renderDictationMode(w) {
+  return `
+    <div class="study-center">
+      <span class="tag-chip" style="color:var(--purple);">🎧 Sesli Dikte &amp; Gölgeleme</span>
+      <p style="font-size:13px; color:var(--text-muted); margin:8px 0;">Kelimeyi dinleyin ve harf karolarıyla veya klavyeyle yazın.</p>
+      <div class="audio-row">
+        <button type="button" class="primary" onclick="speakEnglish('${escJs(w.word)}', 1.0)">🔊 Kelimeyi Dinle</button>
+        <button type="button" onclick="speakEnglish('${escJs(w.word)}', 0.7)">🐢 0.7x Yavaş</button>
+        ${w.contextSentenceEn ? `<button type="button" onclick="speakEnglish('${escJs(w.contextSentenceEn)}', 0.92)">📖 Cümle İpucu</button>` : ""}
+      </div>
+
+      <div class="answer-input-row">
+        <input type="text" id="typedAnswerInput" class="ui-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Duyduğunuz kelime..." onkeydown="if(event.key==='Enter') checkTypedAnswer()">
+        <button type="button" class="primary" onclick="checkTypedAnswer()">Kontrol</button>
+      </div>
+
+      ${renderTileHelperHtml()}
+      <div id="exerciseFeedback" style="margin-top:10px;"></div>
+    </div>`;
+}
+
+function renderMultipleChoiceMode(w) {
+  const options = buildMcOptions(w);
+  return `
+    <div class="study-center">
+      <span class="tag-chip" style="color:var(--green);">🎯 Hızlı Çoktan Seçmeli</span>
+      <div class="target-word">${escHtml(w.word)}</div>
+      <div class="audio-row">
+        <button type="button" onclick="speakEnglish('${escJs(w.word)}', 1.0)">🔊 Dinle</button>
+      </div>
+      <div class="mc-options">
+        ${options.map(opt => `
+          <button type="button" class="mc-btn" onclick="handleMcPick(this, ${opt.isCorrect})">
+            ${escHtml(opt.label)}
+          </button>`).join("")}
+      </div>
+      <div id="exerciseFeedback" style="margin-top:10px;"></div>
+    </div>`;
+}
+
+function buildMcOptions(target) {
+  const all = Object.values(db.words || {}).filter(x => x.key !== target.key && x.meaningTr);
+  const shuffled = all.sort(() => Math.random() - 0.5).slice(0, 3);
+  const items = [
+    { label: target.meaningTr, isCorrect: true },
+    ...shuffled.map(x => ({ label: x.meaningTr, isCorrect: false }))
+  ];
+  while (items.length < 4) {
+    items.push({ label: "belirsiz / rastgele durum", isCorrect: false });
+  }
+  return items.sort(() => Math.random() - 0.5);
+}
+
+function handleMcPick(btn, isCorrect) {
+  document.querySelectorAll(".mc-btn").forEach(b => b.disabled = true);
+  btn.classList.add(isCorrect ? "correct" : "wrong");
+  const w = currentCard;
+  const fb = document.getElementById("exerciseFeedback");
+  fb.innerHTML = `
+    <div style="font-weight:700; color:${isCorrect ? "var(--green)" : "var(--red)"};">
+      ${isCorrect ? "✓ Doğru!" : "✕ Doğrusu: " + escHtml(w.meaningTr)}
+    </div>
+    ${w.contextSentenceEn ? `<div class="sentence-box">${highlightWordInSentence(w.contextSentenceEn, w.word)}</div>` : ""}`;
+}
+
+function checkTypedAnswer() {
+  const inp = document.getElementById("typedAnswerInput");
+  if (!inp || !currentCard) return;
+  const guess = inp.value.trim().toLowerCase();
+  const target = currentCard.word.trim().toLowerCase();
+  const isOk = guess === target;
+  const w = currentCard;
+
+  if (isOk) speakEnglish(w.word, 1.0);
+
+  document.getElementById("exerciseFeedback").innerHTML = `
+    <div style="padding:10px; border-radius:11px; background:${isOk ? "var(--green-soft)" : "var(--red-soft)"}; color:${isOk ? "var(--green)" : "var(--red)"}; font-weight:700;">
+      ${isOk ? "✓ Mükemmel! Doğru cevap: " + escHtml(w.word) : "✕ Doğru cevap: " + escHtml(w.word)}
+    </div>
+    ${w.contextSentenceEn ? `<div class="sentence-box">${highlightWordInSentence(w.contextSentenceEn, w.word)}${w.contextSentenceTr ? `<div class="sentence-tr">${escHtml(w.contextSentenceTr)}</div>` : ""}</div>` : ""}`;
+}
+
+/* Harf Karosu Yardımcısı (iPhone / iPad Dokunmatik Yazım Kolaylığı) */
+function buildShuffledLetterTiles(word) {
+  const letters = word.split("");
+  return letters
+    .map((ch, idx) => ({ id: idx, ch, used: false }))
+    .sort(() => Math.random() - 0.5);
+}
+
+function renderTileHelperHtml() {
+  return `
+    <div style="margin-top:10px;">
+      <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">veya Harf Karolarına Dokunarak Oluşturun:</div>
+      <div class="tile-bank" id="tileBankBox">
+        ${tilePool.map(t => `<button type="button" class="letter-tile ${t.used ? "used" : ""}" onclick="pickLetterTile(${t.id})">${escHtml(t.ch)}</button>`).join("")}
+        <button type="button" class="letter-tile" style="font-size:12px; color:var(--amber);" onclick="giveOneLetterHint()">💡 İpucu</button>
+        <button type="button" class="letter-tile" style="font-size:12px;" onclick="clearLetterTiles()">⌫</button>
+      </div>
+    </div>`;
+}
+
+function pickLetterTile(id) {
+  const item = tilePool.find(t => t.id === id);
+  if (!item || item.used) return;
+  item.used = true;
+  tileBuilt.push(item.ch);
+  const inp = document.getElementById("typedAnswerInput");
+  if (inp) inp.value = tileBuilt.join("");
+  const bank = document.getElementById("tileBankBox");
+  if (bank) bank.outerHTML = renderTileHelperHtml();
+}
+
+function clearLetterTiles() {
+  tileBuilt = [];
+  tilePool.forEach(t => t.used = false);
+  const inp = document.getElementById("typedAnswerInput");
+  if (inp) inp.value = "";
+  const bank = document.getElementById("tileBankBox");
+  if (bank) bank.outerHTML = renderTileHelperHtml();
+}
+
+function giveOneLetterHint() {
+  if (!currentCard) return;
+  const target = currentCard.word;
+  const nextIdx = tileBuilt.length;
+  if (nextIdx >= target.length) return;
+  const neededChar = target[nextIdx];
+  const matchTile = tilePool.find(t => !t.used && t.ch.toLowerCase() === neededChar.toLowerCase());
+  if (matchTile) pickLetterTile(matchTile.id);
+}
+
+function renderSm2Footer(w) {
+  const iv = previewIntervals(w);
+  return `
+    <div class="sm2-bar">
+      <button type="button" class="sm2-btn danger" onclick="rateCurrentCard(1)">
+        <span>Unuttum</span><small>${iv.again}</small>
+      </button>
+      <button type="button" class="sm2-btn" style="color:var(--amber); border-color:rgba(245,158,11,0.35);" onclick="rateCurrentCard(2)">
+        <span>Zor</span><small>${iv.hard}</small>
+      </button>
+      <button type="button" class="sm2-btn primary" onclick="rateCurrentCard(3)">
+        <span>İyi</span><small>${iv.good}</small>
+      </button>
+      <button type="button" class="sm2-btn green" onclick="rateCurrentCard(4)">
+        <span>Kolay</span><small>${iv.easy}</small>
+      </button>
+    </div>`;
+}
+
+function rateCurrentCard(quality) {
+  if (!currentCard) return;
+  const elapsedSec = Math.min(60, Math.max(0.5, (performance.now() - cardStartTime) / 1000));
+  const w = db.words[currentCard.key];
+  if (w) {
+    applySm2Rating(w, quality);
+    const prevAvg = w.avgResponseSec || elapsedSec;
+    const cnt = w.totalReviews || 0;
+    w.avgResponseSec = Number(((prevAvg * cnt + elapsedSec) / (cnt + 1)).toFixed(2));
+    w.totalReviews = cnt + 1;
+    if (quality === 1) {
+      // Unutulan kelimeyi oturumun birkaç kart sonrasına tekrar ekle
+      studyQueue.splice(Math.min(3, studyQueue.length), 0, w);
+    }
+  }
+  recordDailyActivity(quality >= 3);
+  saveDB();
+  loadNextCard();
+}
+
+/* Dokunmatik Kart Kaydırma Jestleri (iPad & iPhone) */
+function bindSwipeGestures() {
+  const el = document.getElementById("activeStudyCard");
+  if (!el) return;
+  let startX = 0, startY = 0;
+
+  el.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  el.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx > 0) rateCurrentCard(3); // Sağa kaydır -> İyi
+      else rateCurrentCard(1);        // Sola kaydır -> Unuttum
+    }
+  }, { passive: true });
+}
+
+/* ==========================================================================
+   7. CHUNK OLUŞTURUCU PROMPT & CHUNK ÇALIŞTIRICI STÜDYOSU
+   ========================================================================== */
+function openChunkPromptModal() {
+  refreshChunkPromptPreview();
+  openModal("chunkPromptModal");
+}
+
+function refreshChunkPromptPreview() {
+  const mode = document.getElementById("chunkBatchFilter").value;
+  const style = document.getElementById("chunkStyleSelect").value;
+  const all = Object.values(db.words || {});
+  const chunkedParentKeys = new Set(Object.values(db.chunks || {}).map(c => c.parentKey));
+
+  let selected = [];
+  if (mode === "no_chunk") {
+    selected = all.filter(w => !chunkedParentKeys.has(w.key)).slice(0, 15);
+  } else if (mode === "leech") {
+    selected = all.filter(w => (w.lapses || 0) >= 2).slice(0, 15);
+  } else if (mode === "all") {
+    selected = all.slice(0, 25);
+  } else {
+    selected = [...all]
+      .sort((a, b) => ((b.lapses || 0) - (a.lapses || 0)) || ((a.mastery || 0) - (b.mastery || 0)))
+      .slice(0, 12);
+  }
+
+  const styleNote = style === "literary"
+    ? "Özellikle kitaplardaki edebi, resmi ve yüksek düzey anlatım kalıplarına odaklan."
+    : style === "spoken"
+    ? "Günlük konuşma dilinde en sık kullanılan doğal kalıplara ve deyimsel kullanımlara odaklan."
+    : "Hem kitaptaki bağlamına uygun kalıpları hem de günlük doğal eşdizimlilikleri (collocations) dengeli üret.";
+
+  const payload = {
+    task: "generate_lexical_chunks_v1",
+    instructions: [
+      "Aşağıdaki İngilizce kelimelerin her biri için 2 veya 3 adet doğal İngilizce kalıp (lexical chunk / collocation) üret.",
+      styleNote,
+      "Her kalıp için en kritik edat veya kelimeyi '___' ile gizlediğin bir boşluk doldurma cümlesi ('clozeSentence') ve eksik parçayı ('missingPart') ver.",
+      "Yanıtı YALNIZCA geçerli bir JSON nesnesi olarak döndür, ekstra açıklama ekleme."
+    ],
+    requiredOutputSchema: {
+      schema: "lexiread_chunks_v1",
+      chunks: [
+        {
+          parentWord: "bides",
+          chunk: "bide one's time",
+          meaningTr: "doğru zamanı sabırla beklemek",
+          clozeSentence: "He decided to bide ___ time until the right opportunity appeared.",
+          missingPart: "his",
+          register: "idiomatic"
+        }
+      ]
+    },
+    wordsInput: selected.map(w => ({
+      word: w.word,
+      meaningTr: w.meaningTr,
+      bookContext: w.contextSentenceEn
+    }))
+  };
+
+  document.getElementById("chunkPromptOutput").value =
+    "Aşağıdaki JSON verisindeki İngilizce kelimeler için doğal eşdizimlilikler (collocations) ve kalıplar (chunks) üret. Sadece istenen JSON formatında yanıt ver:\n\n" +
+    JSON.stringify(payload, null, 2);
+}
+
+function openChunkImportModal() {
+  openModal("chunkImportModal");
+}
+
+function importChunksFromTextarea() {
+  const raw = document.getElementById("chunkImportTextarea").value;
+  if (!raw.trim()) {
+    toast("Lütfen LLM çıktısını yapıştırın.");
+    return;
+  }
+  try {
+    const parsed = extractJsonObject(raw);
+    const arr = Array.isArray(parsed.chunks) ? parsed.chunks : Array.isArray(parsed) ? parsed : null;
+    if (!arr || arr.length === 0) {
+      throw new Error("JSON içinde 'chunks' dizisi bulunamadı.");
+    }
+
+    let count = 0;
+    const now = Date.now();
+    arr.forEach((item, idx) => {
+      const phrase = String(item.chunk || item.phrase || "").trim();
+      if (!phrase) return;
+      const parentWord = String(item.parentWord || item.word || "").trim();
+      const parentKey = parentWord.toLowerCase();
+      const id = "chk_" + phrase.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
+      db.chunks[id] = {
+        id,
+        parentWord,
+        parentKey,
+        chunk: phrase,
+        meaningTr: String(item.meaningTr || "").trim(),
+        clozeSentence: String(item.clozeSentence || item.exampleEn || "").trim(),
+        missingPart: String(item.missingPart || "").trim(),
+        register: String(item.register || "general").trim(),
+        ease: 2.5,
+        reps: 0,
+        intervalDays: 0,
+        lapses: 0,
+        mastery: 0,
+        nextReview: now + idx
+      };
+      count++;
+    });
+
+    saveDB();
+    document.getElementById("chunkImportTextarea").value = "";
+    closeModal("chunkImportModal");
+    refreshAllUI();
+    renderChunkList();
+    toast(`${count} adet chunk başarıyla eklendi!`);
+  } catch (err) {
+    alert("Chunk JSON Hatası: " + err.message);
+  }
+}
+
+function startChunkPractice() {
+  const all = Object.values(db.chunks || {});
+  if (all.length === 0) {
+    toast("Önce LLM'den chunk JSON içeri aktarın.");
+    return;
+  }
+  const now = Date.now();
+  const due = all.filter(c => isWordDue(c, now));
+  chunkQueue = (due.length > 0 ? due : all).sort(() => Math.random() - 0.5);
+  loadNextChunkCard();
+}
+
+function loadNextChunkCard() {
+  const area = document.getElementById("chunkPracticeArea");
+  if (chunkQueue.length === 0) {
+    area.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <strong>🎉 Chunk Çalışması Tamamlandı!</strong>
+        <p style="font-size:13px; color:var(--text-muted);">Tüm kalıplar tekrar edildi ve ilgili kelimelerin ustalaşma puanı artırıldı.</p>
+      </div>`;
+    currentChunk = null;
+    refreshAllUI();
+    renderChunkList();
+    return;
+  }
+
+  currentChunk = chunkQueue.shift();
+  chunkStepMode = currentChunk.clozeSentence && currentChunk.missingPart ? "gap" : "tiles";
+  chunkTileBuilt = [];
+  chunkTilePool = currentChunk.chunk
+    .split(/\s+/)
+    .map((tok, idx) => ({ id: idx, tok, used: false }))
+    .sort(() => Math.random() - 0.5);
+
+  renderCurrentChunkCard();
+}
+
+function renderCurrentChunkCard() {
+  if (!currentChunk) return;
+  const c = currentChunk;
+  const area = document.getElementById("chunkPracticeArea");
+
+  const modeTabs = `
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <button type="button" class="mode-pill ${chunkStepMode === "gap" ? "active" : ""}" onclick="switchChunkStep('gap')">🎯 Edat / Eksik Parça</button>
+      <button type="button" class="mode-pill ${chunkStepMode === "tiles" ? "active" : ""}" onclick="switchChunkStep('tiles')">🧱 Kalıp Karosu Dizme</button>
+    </div>`;
+
+  let inner = "";
+  if (chunkStepMode === "gap" && c.clozeSentence && c.missingPart) {
+    const safeSentence = escHtml(c.clozeSentence).replace(/___/g, `<mark>______</mark>`);
+    inner = `
+      <div class="meaning-reveal" style="font-size:16px;">${escHtml(c.meaningTr)}</div>
+      <div class="sentence-box">${safeSentence}</div>
+      <div class="answer-input-row">
+        <input type="text" id="chunkGapInput" class="ui-input" autocomplete="off" autocapitalize="none" placeholder="Boşluğa gelen kelime/edat..." onkeydown="if(event.key==='Enter') checkChunkGap()">
+        <button type="button" class="primary" onclick="checkChunkGap()">Kontrol</button>
+      </div>
+      <div id="chunkFeedback" style="margin-top:10px;"></div>`;
+  } else {
+    inner = `
+      <div class="meaning-reveal" style="font-size:16px;">${escHtml(c.meaningTr)}</div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:4px 0 8px 0;">Aşağıdaki kelime karolarına sırayla dokunarak İngilizce kalıbı oluşturun:</p>
+      <div class="tile-slots" id="chunkSlots">${chunkTileBuilt.length ? chunkTileBuilt.map(x => `<span class="tag-chip" style="color:var(--text); font-size:14px;">${escHtml(x)}</span>`).join("") : "<span style='color:var(--text-muted); font-size:12px;'>Kalıp burada oluşacak...</span>"}</div>
+      <div class="tile-bank">
+        ${chunkTilePool.map(t => `<button type="button" class="letter-tile ${t.used ? "used" : ""}" onclick="pickChunkTile(${t.id})">${escHtml(t.tok)}</button>`).join("")}
+        <button type="button" class="letter-tile" style="font-size:12px;" onclick="resetChunkTiles()">↺ Sıfırla</button>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
+        <button type="button" class="primary" onclick="checkChunkTiles()">✓ Kalıbı Kontrol Et</button>
+        <button type="button" onclick="speakEnglish('${escJs(c.chunk)}', 0.95)">🔊 Dinle</button>
+      </div>
+      <div id="chunkFeedback" style="margin-top:10px;"></div>`;
+  }
+
+  area.innerHTML = `
+    <div class="card" style="border-color:var(--purple);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="tag-chip" style="color:var(--purple);">Ana Kelime: ${escHtml(c.parentWord)}</span>
+        <span style="font-size:12px; color:var(--text-muted);">Kalan Kalıp: ${chunkQueue.length + 1}</span>
+      </div>
+      ${modeTabs}
+      ${inner}
+      <div class="sm2-bar">
+        <button type="button" class="sm2-btn danger" onclick="rateChunk(1)"><span>Unuttum</span><small>2dk</small></button>
+        <button type="button" class="sm2-btn" style="color:var(--amber);" onclick="rateChunk(2)"><span>Zor</span><small>12sa</small></button>
+        <button type="button" class="sm2-btn primary" onclick="rateChunk(3)"><span>İyi</span><small>1g</small></button>
+        <button type="button" class="sm2-btn green" onclick="rateChunk(4)"><span>Kolay</span><small>4g</small></button>
+      </div>
+    </div>`;
+}
+
+function switchChunkStep(m) {
+  chunkStepMode = m;
+  renderCurrentChunkCard();
+}
+
+function pickChunkTile(id) {
+  const item = chunkTilePool.find(t => t.id === id);
+  if (!item || item.used) return;
+  item.used = true;
+  chunkTileBuilt.push(item.tok);
+  renderCurrentChunkCard();
+}
+
+function resetChunkTiles() {
+  chunkTileBuilt = [];
+  chunkTilePool.forEach(t => t.used = false);
+  renderCurrentChunkCard();
+}
+
+function checkChunkGap() {
+  const inp = document.getElementById("chunkGapInput");
+  if (!inp || !currentChunk) return;
+  const guess = inp.value.trim().toLowerCase();
+  const target = currentChunk.missingPart.trim().toLowerCase();
+  const ok = guess === target;
+  if (ok) speakEnglish(currentChunk.chunk, 0.95);
+  document.getElementById("chunkFeedback").innerHTML = `
+    <div style="padding:9px; border-radius:10px; background:${ok ? "var(--green-soft)" : "var(--red-soft)"}; color:${ok ? "var(--green)" : "var(--red)"}; font-weight:700;">
+      ${ok ? "✓ Doğru! Tam kalıp: " + escHtml(currentChunk.chunk) : "✕ Eksik parça: '" + escHtml(currentChunk.missingPart) + "' (" + escHtml(currentChunk.chunk) + ")"}
+    </div>`;
+}
+
+function checkChunkTiles() {
+  if (!currentChunk) return;
+  const built = chunkTileBuilt.join(" ").toLowerCase().replace(/[.,!?]/g, "");
+  const target = currentChunk.chunk.toLowerCase().replace(/[.,!?]/g, "");
+  const ok = built === target;
+  speakEnglish(currentChunk.chunk, 0.95);
+  document.getElementById("chunkFeedback").innerHTML = `
+    <div style="padding:9px; border-radius:10px; background:${ok ? "var(--green-soft)" : "var(--red-soft)"}; color:${ok ? "var(--green)" : "var(--red)"}; font-weight:700;">
+      ${ok ? "✓ Harika! Doğru kalıp dizilimi." : "✕ Doğru sıralama: " + escHtml(currentChunk.chunk)}
+    </div>`;
+}
+
+function rateChunk(quality) {
+  if (!currentChunk) return;
+  const c = db.chunks[currentChunk.id];
+  if (c) {
+    applySm2Rating(c, quality);
+    // Çift yönlü bağlantı: Chunk başarısı ana kelimenin ustalaşma puanını da yükseltir
+    if (quality >= 3 && c.parentKey && db.words[c.parentKey]) {
+      db.words[c.parentKey].mastery = Math.min(100, (db.words[c.parentKey].mastery || 0) + 8);
+    }
+  }
+  recordDailyActivity(quality >= 3);
+  saveDB();
+  loadNextChunkCard();
+}
+
+function renderChunkList() {
+  const q = (document.getElementById("chunkSearchInput")?.value || "").toLowerCase().trim();
+  const list = Object.values(db.chunks || {}).filter(c =>
+    !q || c.chunk.toLowerCase().includes(q) || c.parentWord.toLowerCase().includes(q) || c.meaningTr.toLowerCase().includes(q)
+  );
+  const box = document.getElementById("chunkListContainer");
+  if (list.length === 0) {
+    box.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">Henüz kayıtlı chunk bulunmuyor. Üstteki <strong>1️⃣ Chunk Oluşturucu JSON</strong> butonuyla LLM'den kalıplar üretebilirsiniz.</p>`;
+    return;
+  }
+  box.innerHTML = list.map(c => `
+    <div class="chunk-card-item">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="chunk-phrase">${escHtml(c.chunk)}</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" style="min-height:32px; padding:4px 9px;" onclick="speakEnglish('${escJs(c.chunk)}', 0.95)">🔊</button>
+          <button type="button" style="min-height:32px; padding:4px 9px;" onclick="deleteChunk('${escJs(c.id)}')">Sil</button>
+        </div>
+      </div>
+      <div class="chunk-tr">${escHtml(c.meaningTr)}</div>
+      ${c.clozeSentence ? `<div class="chunk-example">${escHtml(c.clozeSentence.replace("___", "[" + c.missingPart + "]"))}</div>` : ""}
+    </div>`).join("");
+}
+
+function deleteChunk(id) {
+  delete db.chunks[id];
+  saveDB();
+  refreshAllUI();
+  renderChunkList();
+}
+
+/* ==========================================================================
+   8. KELİME HAVUZU & LLM İLERLEME ANALİZİ RAPORU
+   ========================================================================== */
+function renderPool() {
+  const q = (document.getElementById("poolSearch")?.value || "").toLowerCase().trim();
+  const stFilter = document.getElementById("poolStatusFilter")?.value || "all";
+  const now = Date.now();
+
+  let list = getFilteredWords().filter(w => {
+    if (q && !w.word.toLowerCase().includes(q) && !w.meaningTr.toLowerCase().includes(q)) return false;
+    if (stFilter === "due") return isWordDue(w, now);
+    if (stFilter === "leech") return (w.lapses || 0) >= 3;
+    if (stFilter !== "all") return getWordStatus(w) === stFilter;
+    return true;
+  });
+
+  list.sort((a, b) => (a.mastery || 0) - (b.mastery || 0));
+
+  const container = document.getElementById("poolList");
+  if (list.length === 0) {
+    container.innerHTML = `<div class="card"><p style="margin:0; color:var(--text-muted); font-size:13px;">Kriterlere uyan kelime bulunamadı.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(w => `
+    <div class="pool-item">
+      <div style="min-width:0; flex:1;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-size:15.5px; color:var(--accent);">${escHtml(w.word)}</strong>
+          ${(w.lapses || 0) >= 3 ? `<span class="tag-chip leech">Leech</span>` : ""}
+          <span style="font-size:11px; color:var(--text-muted);">${escHtml(w.location || "")}</span>
+        </div>
+        <div style="font-size:13px; margin-top:2px;">${escHtml(w.meaningTr)}</div>
+      </div>
+      <div style="text-align:right; flex-shrink:0;">
+        <div style="font-size:11.5px; font-weight:700;">%${w.mastery || 0}</div>
+        <div class="mastery-bar"><div class="mastery-fill" style="width:${w.mastery || 0}%"></div></div>
+        <div style="margin-top:6px; display:flex; gap:5px; justify-content:flex-end;">
+          <button type="button" style="min-height:30px; padding:3px 8px;" onclick="speakEnglish('${escJs(w.word)}', 1.0)">🔊</button>
+          <button type="button" style="min-height:30px; padding:3px 8px;" onclick="practiceSingleWord('${escJs(w.key)}')">Çalış</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function practiceSingleWord(key) {
+  const w = db.words[key];
+  if (!w) return;
+  studyQueue = [w];
+  switchView("arena");
+  loadNextCard();
+}
+
+function openProgressModal() {
+  const words = Object.values(db.words || {});
+  const chunks = Object.values(db.chunks || {});
+  const weakWords = [...words]
+    .filter(w => (w.mastery || 0) < 60 || (w.lapses || 0) > 0)
+    .sort((a, b) => ((b.lapses || 0) - (a.lapses || 0)) || ((a.mastery || 0) - (b.mastery || 0)));
+
+  const masteredWords = words.filter(w => (w.mastery || 0) >= 80);
+
+  const report = {
+    schema: "lexiread_study_progress_v1",
+    generatedAt: new Date().toISOString(),
+    promptInstruction: "Aşağıdaki aralıklı tekrar (SM-2), hata sayısı ve tepki süresi verilerine bakarak kullanıcının mevcut İngilizce kelime düzeyini değerlendir, en çok zorlandığı kelime türlerini teşhis et ve öncelikli çalışma planı hazırla.",
+    overview: {
+      totalWordsInPool: words.length,
+      masteredCount: masteredWords.length,
+      weakOrLearningCount: weakWords.length,
+      totalChunksPracticed: chunks.length,
+      dailyStreakDays: db.streak.count || 0
+    },
+    priorityWordsToDrill: weakWords.slice(0, 30).map(w => ({
+      word: w.word,
+      meaningTr: w.meaningTr,
+      masteryPct: w.mastery || 0,
+      lapses: w.lapses || 0,
+      avgResponseSec: w.avgResponseSec,
+      contextSentenceEn: w.contextSentenceEn,
+      sourceBook: w.sourceBook
+    })),
+    masteredSample: masteredWords.slice(0, 20).map(w => w.word)
+  };
+
+  document.getElementById("progressJsonOutput").value = JSON.stringify(report, null, 2);
+  openModal("progressModal");
+}
+
+function downloadProgressJson() {
+  const txt = document.getElementById("progressJsonOutput").value;
+  triggerDownload(txt, `lexitrainer-ilerleme-${todayStr()}.json`);
+}
+
+function exportFullBackup() {
+  const txt = JSON.stringify(db, null, 2);
+  triggerDownload(txt, `lexitrainer-tam-yedek-${todayStr()}.json`);
+  toast("Tam yedek dosyası indirildi.");
+}
+
+function resetAllProgress() {
+  if (!confirm("Tüm kelime ilerlemeniz ve chunk kayıtları silinsin mi?")) return;
+  db = structuredClone(defaultDB);
+  saveDB();
+  refreshAllUI();
+  renderPool();
+  toast("Tüm veriler sıfırlandı.");
+}
+
+/* ==========================================================================
+   9. YARDIMCI METİN & MODAL FONKSİYONLARI
+   ========================================================================== */
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function openImportModal() {
+  openModal("importModal");
+}
+
+async function copyTextFromId(elId, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  try {
+    await navigator.clipboard.writeText(el.value);
+    toast(msg);
+  } catch (e) {
+    el.select();
+    document.execCommand("copy");
+    toast(msg);
+  }
+}
+
+function triggerDownload(content, filename) {
+  const blob = new Blob([content], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function highlightWordInSentence(sentence, word) {
+  if (!sentence) return "";
+  const safe = escHtml(sentence);
+  const escapedW = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`\\b(${escapedW}[a-z']*)\\b`, "gi");
+  return safe.replace(re, "<mark>$1</mark>");
+}
+
+function maskWordInSentence(sentence, word) {
+  if (!sentence) return `<mark>[ ______ ]</mark>`;
+  const safe = escHtml(sentence);
+  const escapedW = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`\\b(${escapedW}[a-z']*)\\b`, "gi");
+  const masked = safe.replace(re, "<mark>[ ______ ]</mark>");
+  return masked === safe ? `${safe} <mark>[ ______ ]</mark>` : masked;
+}
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function escJs(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+/* ==========================================================================
+   10. ÖRNEK COMPLETE MUSASHI VERİSİ (TEK DOKUNUŞLA TEST İÇİN)
+   ========================================================================== */
+function loadSampleMusashi() {
+  const sample = {
+    schema: "lexiread_llm_english_profile_v1",
+    targetWordsToStudy: [
+      { word: "mettle", meaningTr: "cesaret (hırs, ataklık, şevk)", encounterCount: 1, contextSentenceEn: "Throughout the novel, Musashi teeters on a knife’s edge between life and death, testing his mettle against the most famous swordsmen in the land.", contextSentenceTr: "", sourceBook: "Complete Musashi", location: "Bölüm 6" },
+      { word: "bides", meaningTr: "bekler", encounterCount: 1, contextSentenceEn: "However, Musashi bides his time.", contextSentenceTr: "Ancak Musashi zamanını bekler.", sourceBook: "Complete Musashi", location: "Bölüm 6" },
+      { word: "whittles", meaningTr: "oyar", encounterCount: 1, contextSentenceEn: "During the voyage, he whittles a boat oar into a crude but brutally effective club-sword.", contextSentenceTr: "Yolculuk sırasında bir tekne küreğini kaba ama son derece etkili bir sopalı kılıca dönüştürür.", sourceBook: "Complete Musashi", location: "Bölüm 6" },
+      { word: "subsequent", meaningTr: "takip eden / müteakip", encounterCount: 1, contextSentenceEn: "Yoshikawa’s novel about Musashi’s life and exploits became the blueprint for many subsequent versions of the story.", contextSentenceTr: "Yoshikawa'nın romanı, hikâyenin sonraki birçok versiyonu için örnek teşkil etmiştir.", sourceBook: "Complete Musashi", location: "Bölüm 6" },
+      { word: "myriad", meaningTr: "sayısız", encounterCount: 1, contextSentenceEn: "First, of the myriad disciplines in the world Buddhist law is the Way of salvation.", contextSentenceTr: "İlk olarak, dünyadaki sayısız disiplin arasında Budist hukuku kurtuluşun Yoludur.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "unwavering", meaningTr: "sarsılmaz / kararlı", encounterCount: 1, contextSentenceEn: "Many believe the warrior’s Way demands nothing more than an unwavering preparedness for death.", contextSentenceTr: "Pek çoğunun savaşçının Yolunun ölüm karşısında sarsılmaz bir hazırlıktan başka bir şey gerektirmediğine inandığı görülmektedir.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "epitomizes", meaningTr: "özetler / temsil eder", encounterCount: 1, contextSentenceEn: "Fire becomes big or small and epitomizes a mind of heated ferocity.", contextSentenceTr: "Ateş büyür ya da küçülür ve hararetli bir vahşetin zihnini temsil eder.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "judiciously", meaningTr: "akıllıca / sağduyulu biçimde", encounterCount: 1, contextSentenceEn: "How to make the mind think big or think small should be considered judiciously.", contextSentenceTr: "Zihnin büyük düşünmesini veya küçük düşünmesini nasıl sağlayacağımız akıllıca düşünülmelidir.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "brandish", meaningTr: "sallamak / savurmak", encounterCount: 1, contextSentenceEn: "Your right hand is needed to brandish your sword.", contextSentenceTr: "Kılıcınızı savurmak için sağ elinize ihtiyaç vardır.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "unremittingly", meaningTr: "aralıksız", encounterCount: 1, contextSentenceEn: "Train unremittingly in the Way.", contextSentenceTr: "Yolda aralıksız antrenman yapın.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "discern", meaningTr: "ayırt etmek / fark etmek", encounterCount: 1, contextSentenceEn: "Discern the truth in all things.", contextSentenceTr: "Her şeydeki gerçeği ayırt edin.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "intrinsic", meaningTr: "içsel / özündeki", encounterCount: 1, contextSentenceEn: "See the intrinsic worth in all things.", contextSentenceTr: "Her şeydeki asıl değeri görün.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "superfluous", meaningTr: "gereksiz / lüzumsuz", encounterCount: 1, contextSentenceEn: "Do not engage in superfluous activities.", contextSentenceTr: "Gereksiz faaliyetlerde bulunmayın.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "arduous", meaningTr: "çetin / zorlu", encounterCount: 1, contextSentenceEn: "Your body will learn to move freely through the rigors of arduous training.", contextSentenceTr: "Vücudunuz zorlu antrenmanların zorlukları arasında özgürce hareket etmeyi öğrenecek.", sourceBook: "Complete Musashi", location: "Bölüm 8" },
+      { word: "seize", meaningTr: "ele geçirmek / kavramak", encounterCount: 1, contextSentenceEn: "Keep composed at the start and then suddenly seize the initiative.", contextSentenceTr: "Başlangıçta sakin olun ve sonra aniden inisiyatifi ele geçirin.", sourceBook: "Complete Musashi", location: "Bölüm 10" }
+    ]
+  };
+  const res = ingestLexiJson(sample);
+  toast(`Örnek listeden ${res.added} kelime yüklendi!`);
+}
+
+/* Başlangıç */
+refreshAllUI();
+</script>
+</body>
+</html>
