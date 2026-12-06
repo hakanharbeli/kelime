@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LexiRead">
 <title>LexiRead — EPUB & PDF İngilizce Gelişim Okuyucu</title>
 <style>
   :root {
@@ -80,7 +83,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 170px;
+    max-width: 150px;
   }
 
   button, .btn-label {
@@ -111,7 +114,7 @@
     border-color: var(--accent);
   }
 
-  button.success {
+  button.success, .btn-label.success {
     background: var(--success);
     color: #ffffff;
     border-color: var(--success);
@@ -229,6 +232,12 @@
     background: var(--accent-soft);
     color: var(--accent);
     margin-bottom: 6px;
+  }
+
+  .book-badge.cached {
+    background: rgba(16, 185, 129, 0.16);
+    color: var(--success);
+    margin-left: 4px;
   }
 
   .book-name {
@@ -514,8 +523,8 @@
     flex-wrap: wrap;
   }
 
-  /* JSON Modal */
-  #jsonModal {
+  /* Modallar (JSON & Tam Yedekleme) */
+  .modal-backdrop {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.72);
@@ -527,7 +536,7 @@
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
-  #jsonModal.open {
+  .modal-backdrop.open {
     display: flex;
   }
 
@@ -537,7 +546,7 @@
     border-radius: 16px;
     width: 100%;
     max-width: 780px;
-    max-height: 86vh;
+    max-height: 88vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -559,7 +568,7 @@
 
   textarea.json-box {
     width: 100%;
-    min-height: 300px;
+    min-height: 240px;
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
@@ -568,6 +577,53 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.5px;
     line-height: 1.45;
+  }
+
+  .backup-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .backup-card h4 {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+  }
+
+  .backup-card p {
+    margin: 0 0 10px 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+
+  .backup-stats-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 10px;
   }
 
   .toast {
@@ -586,6 +642,8 @@
     z-index: 250;
     display: none;
     box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    text-align: center;
+    max-width: 90vw;
   }
 </style>
 </head>
@@ -601,7 +659,8 @@
   <div class="nav-group">
     <label for="bookFileInput" class="btn-label primary">+ Kitap Aç</label>
     <input type="file" id="bookFileInput" accept=".epub,.pdf,application/epub+zip,application/pdf">
-    <button type="button" onclick="openJsonModal('llm')">🤖 LLM JSON</button>
+    <button type="button" onclick="openBackupModal()">💾 Tam Yedek</button>
+    <button type="button" onclick="openJsonModal('llm')">🤖 LLM</button>
   </div>
 </header>
 
@@ -633,7 +692,7 @@
 
       <div class="section-head">
         <h2>Okunabilecek Kitaplar</h2>
-        <span style="font-size:12px; color:var(--text-muted);">iPad/iPhone'da ilk açılışta dosyayı seçin; konum ve kelimeler otomatik kaydedilir.</span>
+        <span style="font-size:12px; color:var(--text-muted);">Kitap dosyası, kaldığınız bölüm ve kelimeler otomatik kaydedilir.</span>
       </div>
       <div class="book-grid" id="bookGrid"></div>
     </div>
@@ -667,25 +726,35 @@
 
         <div class="setting-row">
           <div>
-            <div class="setting-title">Ayarları ve Kütüphaneyi Dışa Aktar</div>
-            <div class="setting-desc">Kitap yolları/ilerlemesi, ayarlar ve kelimeler JSON olarak kaydedilir.</div>
+            <div class="setting-title">Tam Yedekleme &amp; Cihazlar Arası Aktarım</div>
+            <div class="setting-desc">Kitap dosyaları, kaldığınız bölüm/sayfa, kelimeler, çeviri önbelleği ve ayarları tek dosyada yedekleyin veya geri yükleyin.</div>
           </div>
-          <button type="button" class="primary" onclick="exportSettingsJson()">Ayarları Kaydet (.json)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="primary" onclick="openBackupModal()">💾 Tam Yedek Merkezi</button>
+          </div>
         </div>
 
         <div class="setting-row">
           <div>
-            <div class="setting-title">Ayarları İçeri Aktar</div>
-            <div class="setting-desc">Daha önce kaydedilmiş JSON ayar/yedek dosyasını yükler.</div>
+            <div class="setting-title">Ayarları ve Kütüphaneyi Dışa Aktar (Hafif JSON)</div>
+            <div class="setting-desc">Kitap dosyası olmadan yalnızca ilerleme ve kelimeleri JSON olarak indirir.</div>
           </div>
-          <label for="importSettingsInput" class="btn-label">📥 Ayar İçe Aktar</label>
+          <button type="button" onclick="exportSettingsJson()">Hafif Yedek (.json)</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Yedek Dosyası İçeri Aktar</div>
+            <div class="setting-desc">Tam yedek veya ayar JSON dosyasını seçerek geri yükler.</div>
+          </div>
+          <label for="importSettingsInput" class="btn-label">📥 JSON İçe Aktar</label>
           <input type="file" id="importSettingsInput" accept=".json,application/json">
         </div>
 
         <div class="setting-row">
           <div>
             <div class="setting-title">Verileri Sıfırla</div>
-            <div class="setting-desc">Kayıtlı kitap geçmişi ve kelime listesini temizler.</div>
+            <div class="setting-desc">Kayıtlı kitap geçmişi, cihaz içi kitap dosyaları ve kelime listesini temizler.</div>
           </div>
           <button type="button" class="danger-outline" onclick="clearAllData()">Tümünü Temizle</button>
         </div>
@@ -727,8 +796,48 @@
   </div>
 </div>
 
+<!-- TAM YEDEKLEME & GERİ YÜKLEME MODALI -->
+<div id="backupModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong>💾 Tam Yedekleme &amp; Geri Yükleme</strong>
+      <button type="button" style="min-height:32px; padding:4px 10px;" onclick="closeBackupModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="backup-stats-pill" id="backupSummaryPill">Yedek özeti hesaplanıyor...</div>
+
+      <div class="backup-card">
+        <h4>1. Tam Yedek Al (iPad → iPhone / Bulut)</h4>
+        <p>Kaldığınız bölüm ve sayfa konumu, kaydedilen kelimeler, bağlam cümleleri, çeviri önbelleği ve ayarlar tek bir <code>.json</code> dosyasında toplanır.</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="includeBookFilesChk" checked>
+          <span>Kitap dosyalarını (.epub / .pdf) da yedeğe dahil et</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="downloadFullBackup()">📦 Tam Yedek İndir (.json)</button>
+          <button type="button" class="success" onclick="shareFullBackup()">📤 WhatsApp / Dosyalar ile Paylaş</button>
+        </div>
+      </div>
+
+      <div class="backup-card">
+        <h4>2. Tam Yedek Geri Yükle</h4>
+        <p>Diğer cihazdan aldığınız <code>.json</code> dosyasını seçin. Mevcut ilerleme ve kelimelerinizle akıllı şekilde birleştirilir.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <label for="fullBackupFileInput" class="btn-label primary">📥 Yedek Dosyası Seç (.json)</label>
+          <input type="file" id="fullBackupFileInput" accept=".json,application/json">
+        </div>
+        <details>
+          <summary style="font-size:12.5px; font-weight:600; cursor:pointer; color:var(--accent);">WhatsApp'tan metin olarak kopyaladıysanız buraya yapıştırın</summary>
+          <textarea id="pasteBackupArea" class="json-box" style="min-height:110px; margin-top:8px;" placeholder='{"schema":"lexiread_full_backup_v2", ...}'></textarea>
+          <button type="button" style="margin-top:8px;" onclick="restoreFromPastedText()">📋 Yapıştırılan Yedeği Yükle</button>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- JSON MODAL -->
-<div id="jsonModal">
+<div id="jsonModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-head">
       <strong id="jsonModalTitle">LLM İngilizce Seviye &amp; Çalışma JSON</strong>
@@ -749,9 +858,11 @@
 
 <script>
 /* ==========================================================================
-   1. KALICI DEPOLAMA & AYAR YÖNETİMİ (localStorage)
+   1. KALICI DEPOLAMA & AYAR YÖNETİMİ (localStorage + IndexedDB Kitap Deposu)
    ========================================================================== */
 const STORAGE_KEY = "lexiread_v1_state";
+const IDB_NAME = "LexiReadFilesDB";
+const IDB_STORE = "bookFiles";
 
 const defaultState = {
   settings: {
@@ -759,13 +870,14 @@ const defaultState = {
     fontSize: 18,
     activeTab: "library"
   },
-  books: [], // { id, title, format, fileName, filePathHint, totalSections, lastSection, lastScrollRatio, updatedAt }
+  books: [], // { id, title, format, fileName, totalSections, lastSection, lastScrollRatio, updatedAt }
   vocabulary: {}, // key: lowercase word -> { word, meaningTr, sentenceEn, sentenceTr, bookTitle, locationLabel, count, updatedAt }
   translationCache: {}, // key: lowercase text -> translated string
   lastOpenedBookId: null
 };
 
 let state = loadState();
+let cachedBookIds = new Set();
 let currentBookMeta = null;
 let currentEpubSpine = [];
 let currentPdfPages = [];
@@ -773,6 +885,95 @@ let currentSectionIndex = 0;
 let pendingOpenBookId = null;
 let activeSpanEl = null;
 let currentSelectionData = null;
+
+function openFilesDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB desteklenmiyor."));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveBookFileToDb(record) {
+  try {
+    const db = await openFilesDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    cachedBookIds.add(record.id);
+  } catch (e) {
+    console.warn("Kitap dosyası IndexedDB'ye kaydedilemedi:", e);
+  }
+}
+
+async function getBookFileFromDb(bookId) {
+  try {
+    const db = await openFilesDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(bookId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function getAllBookFilesFromDb() {
+  try {
+    const db = await openFilesDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+async function deleteBookFileFromDb(bookId) {
+  try {
+    const db = await openFilesDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(bookId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    cachedBookIds.delete(bookId);
+  } catch (e) {}
+}
+
+async function clearAllBookFilesFromDb() {
+  try {
+    const db = await openFilesDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    cachedBookIds.clear();
+  } catch (e) {}
+}
+
+async function refreshCachedBookIds() {
+  const all = await getAllBookFilesFromDb();
+  cachedBookIds = new Set(all.map(x => x.id));
+}
 
 function loadState() {
   try {
@@ -804,7 +1005,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
 }
 
 function applyAppearance() {
@@ -879,10 +1080,12 @@ function renderHomeViews() {
       const locText = b.format === "PDF"
         ? `Sayfa ${b.lastSection + 1} / ${b.totalSections || "?"}`
         : `Bölüm ${b.lastSection + 1} / ${b.totalSections || "?"}`;
+      const isCached = cachedBookIds.has(b.id);
       return `
         <div class="book-card">
           <div>
             <span class="book-badge">${b.format}</span>
+            ${isCached ? `<span class="book-badge cached">✓ Cihazda Hazır</span>` : ""}
             <h3 class="book-name">${escapeHtml(b.title)}</h3>
             <div class="book-meta">Dosya: ${escapeHtml(b.fileName)} · ${locText}</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -914,18 +1117,35 @@ function renderHomeViews() {
   }
 }
 
-function requestOpenBook(bookId) {
+async function requestOpenBook(bookId) {
   const b = state.books.find(x => x.id === bookId);
   if (!b) return;
   pendingOpenBookId = bookId;
+
+  const stored = await getBookFileFromDb(bookId);
+  if (stored && stored.buffer) {
+    try {
+      showToast("Kitap açılıyor...");
+      if (b.format === "EPUB") {
+        await openEpubBuffer(stored.buffer, b.fileName, false);
+      } else {
+        await openPdfBuffer(stored.buffer, b.fileName, false);
+      }
+      return;
+    } catch (err) {
+      console.warn("Önbellekteki dosya açılamadı, dosya seçici açılıyor:", err);
+    }
+  }
+
   showToast(`"${b.fileName}" dosyasını seçin`);
   document.getElementById("bookFileInput").click();
 }
 
-function removeBook(bookId) {
+async function removeBook(bookId) {
   state.books = state.books.filter(b => b.id !== bookId);
   if (state.lastOpenedBookId === bookId) state.lastOpenedBookId = state.books[0]?.id || null;
   saveState();
+  await deleteBookFileFromDb(bookId);
   renderHomeViews();
 }
 
@@ -936,10 +1156,11 @@ function deleteSavedWord(key) {
   refreshHighlightsInReader();
 }
 
-function clearAllData() {
-  if (!confirm("Kayıtlı kitap geçmişi ve kelimeler silinsin mi?")) return;
+async function clearAllData() {
+  if (!confirm("Kayıtlı kitap geçmişi, cihazdaki kitap dosyaları ve kelimeler silinsin mi?")) return;
   state = structuredClone(defaultState);
   saveState();
+  await clearAllBookFilesFromDb();
   renderHomeViews();
   showToast("Tüm veriler temizlendi");
 }
@@ -1028,19 +1249,16 @@ async function extractSelectablePdfPages(arrayBuffer) {
   const rawStr = new TextDecoder("latin1").decode(new Uint8Array(arrayBuffer));
   const pages = [];
 
-  // PDF stream bloklarını tara ve FlateDecode akışlarını açmaya çalış
   const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
   let match;
   const decodedStreams = [];
 
   while ((match = streamRegex.exec(rawStr)) !== null) {
     const content = match[1];
-    // Önce doğrudan metin operatörü içeriyor mu bak
     if (content.includes("BT") && (content.includes("Tj") || content.includes("TJ"))) {
       decodedStreams.push(content);
       continue;
     }
-    // FlateDecode deneyelim
     try {
       const bytes = new Uint8Array(content.length);
       for (let i = 0; i < content.length; i++) bytes[i] = content.charCodeAt(i) & 0xff;
@@ -1051,9 +1269,7 @@ async function extractSelectablePdfPages(arrayBuffer) {
       const outBuf = await new Response(ds.readable).arrayBuffer();
       const outText = new TextDecoder("latin1").decode(new Uint8Array(outBuf));
       if (outText.includes("BT")) decodedStreams.push(outText);
-    } catch (e) {
-      // Sıkıştırılmamış veya farklı filtre olabilir
-    }
+    } catch (e) {}
   }
 
   for (const st of decodedStreams) {
@@ -1099,10 +1315,11 @@ document.getElementById("bookFileInput").addEventListener("change", async (e) =>
   const lower = file.name.toLowerCase();
   try {
     showToast("Dosya okunuyor...");
+    const buf = await file.arrayBuffer();
     if (lower.endsWith(".epub")) {
-      await openEpubFile(file);
+      await openEpubBuffer(buf, file.name, true);
     } else if (lower.endsWith(".pdf")) {
-      await openPdfFile(file);
+      await openPdfBuffer(buf, file.name, true);
     } else {
       alert("Lütfen .epub veya .pdf dosyası seçin.");
     }
@@ -1136,10 +1353,15 @@ function upsertBookRecord({ id, title, format, fileName, totalSections }) {
   return existing;
 }
 
-async function openEpubFile(file) {
-  const buf = await file.arrayBuffer();
+let cachedZipFileRef = null;
+async function getCurrentEpubZip() {
+  return cachedZipFileRef;
+}
+
+async function openEpubBuffer(buf, fileName, shouldPersistBinary = true) {
   const zip = new ZipArchive(buf);
   await zip.parse();
+  cachedZipFileRef = zip;
 
   const containerXml = await zip.getText("META-INF/container.xml");
   if (!containerXml) throw new Error("EPUB container.xml bulunamadı.");
@@ -1150,7 +1372,7 @@ async function openEpubFile(file) {
 
   const opfXml = await zip.getText(opfPath);
   const opfDoc = parser.parseFromString(opfXml, "application/xml");
-  const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || file.name.replace(/\.epub$/i, "");
+  const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || fileName.replace(/\.epub$/i, "");
 
   const manifest = new Map();
   opfDoc.querySelectorAll("manifest > item").forEach(el => {
@@ -1170,10 +1392,22 @@ async function openEpubFile(file) {
     id: pendingOpenBookId,
     title,
     format: "EPUB",
-    fileName: file.name,
+    fileName,
     totalSections: spine.length
   });
   pendingOpenBookId = null;
+
+  if (shouldPersistBinary) {
+    await saveBookFileToDb({
+      id: currentBookMeta.id,
+      fileName,
+      format: "EPUB",
+      mimeType: "application/epub+zip",
+      buffer: buf,
+      size: buf.byteLength,
+      savedAt: Date.now()
+    });
+  }
 
   const startSec = Math.min(spine.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
   await renderEpubSection(zip, startSec, currentBookMeta.lastScrollRatio || 0);
@@ -1205,10 +1439,9 @@ async function renderEpubSection(zip, secIdx, scrollRatio = 0) {
   persistReadingProgress();
 }
 
-async function openPdfFile(file) {
-  const buf = await file.arrayBuffer();
+async function openPdfBuffer(buf, fileName, shouldPersistBinary = true) {
   const pages = await extractSelectablePdfPages(buf);
-  const title = file.name.replace(/\.pdf$/i, "");
+  const title = fileName.replace(/\.pdf$/i, "");
 
   currentPdfPages = pages;
   currentEpubSpine = [];
@@ -1216,10 +1449,22 @@ async function openPdfFile(file) {
     id: pendingOpenBookId,
     title,
     format: "PDF",
-    fileName: file.name,
+    fileName,
     totalSections: pages.length
   });
   pendingOpenBookId = null;
+
+  if (shouldPersistBinary) {
+    await saveBookFileToDb({
+      id: currentBookMeta.id,
+      fileName,
+      format: "PDF",
+      mimeType: "application/pdf",
+      buffer: buf,
+      size: buf.byteLength,
+      savedAt: Date.now()
+    });
+  }
 
   const startPage = Math.min(pages.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
   renderPdfPage(startPage, currentBookMeta.lastScrollRatio || 0);
@@ -1298,58 +1543,6 @@ async function jumpSection(val) {
     if (zip) await renderEpubSection(zip, idx, 0);
   }
 }
-
-let cachedZipFileRef = null;
-async function getCurrentEpubZip() {
-  return cachedZipFileRef;
-}
-
-// Dosya değiştiğinde zip referansını güncellemek için openEpubFile içinde saklayalım
-const origOpenEpub = openEpubFile;
-openEpubFile = async function(file) {
-  const buf = await file.arrayBuffer();
-  const zip = new ZipArchive(buf);
-  await zip.parse();
-  cachedZipFileRef = zip;
-
-  const containerXml = await zip.getText("META-INF/container.xml");
-  if (!containerXml) throw new Error("EPUB container.xml bulunamadı.");
-  const parser = new DOMParser();
-  const cDoc = parser.parseFromString(containerXml, "application/xml");
-  const opfPath = cDoc.querySelector("rootfile")?.getAttribute("full-path");
-  if (!opfPath) throw new Error("OPF yolu bulunamadı.");
-
-  const opfXml = await zip.getText(opfPath);
-  const opfDoc = parser.parseFromString(opfXml, "application/xml");
-  const title = opfDoc.querySelector("metadata title, dc\\:title")?.textContent?.trim() || file.name.replace(/\.epub$/i, "");
-
-  const manifest = new Map();
-  opfDoc.querySelectorAll("manifest > item").forEach(el => {
-    manifest.set(el.getAttribute("id"), el.getAttribute("href"));
-  });
-
-  const spine = [];
-  opfDoc.querySelectorAll("spine > itemref").forEach((ref, idx) => {
-    const href = manifest.get(ref.getAttribute("idref"));
-    if (href) spine.push({ index: idx, path: resolveRelPath(opfPath, href), label: `Bölüm ${idx + 1}` });
-  });
-  if (!spine.length) throw new Error("EPUB içinde okunabilir bölüm yok.");
-
-  currentEpubSpine = spine;
-  currentPdfPages = [];
-  currentBookMeta = upsertBookRecord({
-    id: pendingOpenBookId,
-    title,
-    format: "EPUB",
-    fileName: file.name,
-    totalSections: spine.length
-  });
-  pendingOpenBookId = null;
-
-  const startSec = Math.min(spine.length - 1, Math.max(0, currentBookMeta.lastSection || 0));
-  await renderEpubSection(zip, startSec, currentBookMeta.lastScrollRatio || 0);
-  showReaderScreen();
-};
 
 function restoreScrollPosition(ratio) {
   requestAnimationFrame(() => {
@@ -1556,7 +1749,222 @@ function toggleSaveCurrentWord() {
 }
 
 /* ==========================================================================
-   6. LLM ANALİZ JSON & AYAR İÇE/DIŞA AKTARIM
+   6. TAM YEDEKLEME & GERİ YÜKLEME (İLERLEME + KELİMELER + KİTAP DOSYALARI)
+   ========================================================================== */
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function openBackupModal() {
+  persistReadingProgress();
+  const storedFiles = await getAllBookFilesFromDb();
+  const totalBytes = storedFiles.reduce((acc, f) => acc + (f.size || (f.buffer ? f.buffer.byteLength : 0)), 0);
+  const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+  const wordCount = Object.keys(state.vocabulary || {}).length;
+  const cacheCount = Object.keys(state.translationCache || {}).length;
+
+  document.getElementById("backupSummaryPill").textContent =
+    `${state.books.length} Kitap · ${wordCount} Kelime · ${cacheCount} Çeviri · Cihazda ${storedFiles.length} Kitap Dosyası (${mb} MB)`;
+  document.getElementById("backupModal").classList.add("open");
+}
+
+function closeBackupModal() {
+  document.getElementById("backupModal").classList.remove("open");
+}
+
+async function buildFullBackupJsonString(includeBookFiles = true) {
+  persistReadingProgress();
+  const payload = {
+    schema: "lexiread_full_backup_v2",
+    app: "LexiRead",
+    exportedAt: new Date().toISOString(),
+    settings: state.settings,
+    lastOpenedBookId: state.lastOpenedBookId,
+    books: state.books,
+    vocabulary: state.vocabulary,
+    translationCache: state.translationCache,
+    bookFiles: []
+  };
+
+  if (includeBookFiles) {
+    const storedFiles = await getAllBookFilesFromDb();
+    payload.bookFiles = storedFiles
+      .filter(f => f && f.buffer)
+      .map(f => ({
+        id: f.id,
+        fileName: f.fileName,
+        format: f.format,
+        mimeType: f.mimeType || (f.format === "PDF" ? "application/pdf" : "application/epub+zip"),
+        base64: arrayBufferToBase64(f.buffer)
+      }));
+  }
+
+  return JSON.stringify(payload);
+}
+
+async function downloadFullBackup() {
+  try {
+    const includeBooks = document.getElementById("includeBookFilesChk").checked;
+    showToast("Tam yedek hazırlanıyor...");
+    const jsonStr = await buildFullBackupJsonString(includeBooks);
+    const filename = `lexiread-tam-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    triggerDownload(jsonStr, filename);
+    showToast("Tam yedek indirildi!");
+  } catch (err) {
+    alert("Tam yedek oluşturulamadı: " + err.message);
+  }
+}
+
+async function shareFullBackup() {
+  try {
+    const includeBooks = document.getElementById("includeBookFilesChk").checked;
+    showToast("Paylaşım dosyası hazırlanıyor...");
+    const jsonStr = await buildFullBackupJsonString(includeBooks);
+    const filename = `lexiread-tam-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([jsonStr], filename, { type: "application/json" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: "LexiRead Tam Yedek",
+        text: "EPUB/PDF okuma ilerlemesi ve kelime defteri yedeği",
+        files: [file]
+      });
+      showToast("Yedek paylaşıldı");
+    } else {
+      triggerDownload(jsonStr, filename);
+      showToast("Tarayıcı doğrudan paylaşımı desteklemiyor; dosya indirildi.");
+    }
+  } catch (err) {
+    if (err && err.name !== "AbortError") {
+      alert("Paylaşım sırasında hata: " + err.message);
+    }
+  }
+}
+
+async function applyImportedBackupObject(imported) {
+  if (!imported || typeof imported !== "object") {
+    throw new Error("Geçersiz yedek formatı.");
+  }
+
+  if (imported.settings && typeof imported.settings === "object") {
+    state.settings = { ...state.settings, ...imported.settings };
+  }
+
+  // Kitap ilerlemelerini birleştir (en güncel ilerleme korunur)
+  if (Array.isArray(imported.books)) {
+    const map = new Map(state.books.map(b => [b.id, b]));
+    for (const ib of imported.books) {
+      const existing = map.get(ib.id) || [...map.values()].find(x => x.fileName === ib.fileName && x.format === ib.format);
+      if (!existing) {
+        map.set(ib.id, ib);
+      } else if ((ib.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        map.set(existing.id, { ...existing, ...ib, id: existing.id });
+      }
+    }
+    state.books = [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  // Kelime defterini birleştir
+  if (imported.vocabulary && typeof imported.vocabulary === "object") {
+    if (Array.isArray(imported.vocabulary)) {
+      for (const item of imported.vocabulary) {
+        if (item && item.word) {
+          state.vocabulary[item.word.toLowerCase()] = item;
+        }
+      }
+    } else {
+      state.vocabulary = { ...state.vocabulary, ...imported.vocabulary };
+    }
+  }
+
+  // Çeviri önbelleğini birleştir
+  if (imported.translationCache && typeof imported.translationCache === "object") {
+    state.translationCache = { ...state.translationCache, ...imported.translationCache };
+  }
+
+  // Kitap dosyalarını IndexedDB'ye geri yükle
+  let restoredFilesCount = 0;
+  if (Array.isArray(imported.bookFiles)) {
+    for (const bf of imported.bookFiles) {
+      if (bf && bf.id && bf.base64) {
+        const buf = base64ToArrayBuffer(bf.base64);
+        await saveBookFileToDb({
+          id: bf.id,
+          fileName: bf.fileName,
+          format: bf.format || "EPUB",
+          mimeType: bf.mimeType || "application/epub+zip",
+          buffer: buf,
+          size: buf.byteLength,
+          savedAt: Date.now()
+        });
+        restoredFilesCount++;
+      }
+    }
+  }
+
+  if (imported.lastOpenedBookId) {
+    state.lastOpenedBookId = imported.lastOpenedBookId;
+  }
+
+  saveState();
+  await refreshCachedBookIds();
+  applyAppearance();
+  renderHomeViews();
+  refreshHighlightsInReader();
+
+  const wCount = Object.keys(state.vocabulary).length;
+  showToast(`Yedek yüklendi: ${state.books.length} kitap (${restoredFilesCount} dosya), ${wCount} kelime`);
+}
+
+document.getElementById("fullBackupFileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    showToast("Yedek dosyası okunuyor...");
+    const text = await file.text();
+    const imported = JSON.parse(text);
+    await applyImportedBackupObject(imported);
+    closeBackupModal();
+  } catch (err) {
+    alert("Yedek yüklenemedi: " + err.message);
+  }
+});
+
+async function restoreFromPastedText() {
+  const raw = document.getElementById("pasteBackupArea").value.trim();
+  if (!raw) {
+    showToast("Lütfen önce yedek JSON metnini yapıştırın.");
+    return;
+  }
+  try {
+    const imported = JSON.parse(raw);
+    await applyImportedBackupObject(imported);
+    document.getElementById("pasteBackupArea").value = "";
+    closeBackupModal();
+  } catch (err) {
+    alert("Yapıştırılan metin geçerli bir yedek JSON değil: " + err.message);
+  }
+}
+
+/* ==========================================================================
+   7. LLM ANALİZ JSON & STANDART İÇE/DIŞA AKTARIM
    ========================================================================== */
 function buildLlmAnalysisPayload() {
   const items = Object.values(state.vocabulary || {});
@@ -1617,13 +2025,7 @@ async function copyJsonOutput() {
 
 function downloadJsonOutput() {
   const txt = document.getElementById("jsonOutputArea").value;
-  const blob = new Blob([txt], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `lexiread-llm-analiz-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  triggerDownload(txt, `lexiread-llm-analiz-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
 function exportVocabJson() {
@@ -1640,6 +2042,7 @@ function exportSettingsJson() {
     settings: state.settings,
     books: state.books,
     vocabulary: state.vocabulary,
+    translationCache: state.translationCache,
     lastOpenedBookId: state.lastOpenedBookId
   }, null, 2);
   triggerDownload(data, `lexiread-ayarlar-${new Date().toISOString().slice(0, 10)}.json`);
@@ -1663,17 +2066,7 @@ document.getElementById("importSettingsInput").addEventListener("change", async 
   try {
     const text = await file.text();
     const imported = JSON.parse(text);
-    if (imported.settings) state.settings = { ...state.settings, ...imported.settings };
-    if (Array.isArray(imported.books)) state.books = imported.books;
-    if (imported.vocabulary && typeof imported.vocabulary === "object") {
-      state.vocabulary = { ...state.vocabulary, ...imported.vocabulary };
-    }
-    if (imported.lastOpenedBookId) state.lastOpenedBookId = imported.lastOpenedBookId;
-    saveState();
-    applyAppearance();
-    renderHomeViews();
-    refreshHighlightsInReader();
-    showToast("Ayarlar ve veriler içe aktarıldı");
+    await applyImportedBackupObject(imported);
   } catch (err) {
     alert("Geçersiz JSON dosyası: " + err.message);
   }
@@ -1690,8 +2083,11 @@ function escapeJs(s) {
 }
 
 /* Başlangıç */
-applyAppearance();
-switchTab(state.settings.activeTab || "library");
+(async function init() {
+  applyAppearance();
+  await refreshCachedBookIds();
+  switchTab(state.settings.activeTab || "library");
+})();
 </script>
 </body>
 </html>
