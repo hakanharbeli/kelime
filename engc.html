@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>B2 Coach — Günlük İngilizce Koçu</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22B2%20Coach%22%2C%22short_name%22%3A%22B2%20Coach%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%2064%2064%27%253E%253Crect%2520width%3D%2764%27%2520height%3D%2764%27%2520rx%3D%2714%27%2520fill%3D%27%230f172a%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2756%2525%27%2520font-family%3D%27sans-serif%27%2520font-size%3D%2726%27%2520font-weight%3D%27bold%27%2520fill%3D%27%2338bdf8%27%2520text-anchor%3D%27middle%27%253EB2%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%2264x64%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #162033;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+      --nav-height: 62px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px; line-height: 1.5;
+      min-height: 100vh;
+    }
+    header.app-header {
+      position: sticky; top: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #0f172a; font-weight: 800; font-size: 13px;
+      padding: 4px 8px; border-radius: 8px; letter-spacing: 0.4px;
+    }
+    .header-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--bg-soft); border: 1px solid var(--card-border); color: var(--text);
+    }
+    .pill.accent { border-color: var(--accent); color: var(--accent); }
+    .pill.success { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+    .pill.warning { border-color: var(--warning); color: var(--warning); background: var(--warning-bg); }
+    .pill.danger { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+    main.app-main {
+      max-width: 680px; margin: 0 auto;
+      padding: 12px 12px calc(var(--nav-height) + 28px);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card.highlight { border-color: var(--accent); background: linear-gradient(180deg, rgba(56,189,248,0.08), var(--card)); }
+    .card.success-card { border-color: var(--success); background: linear-gradient(180deg, rgba(34,197,94,0.09), var(--card)); }
+    .card.warning-card { border-color: var(--warning); background: linear-gradient(180deg, rgba(245,158,11,0.09), var(--card)); }
+    .card-kicker {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--accent); margin-bottom: 4px;
+    }
+    h1, h2, h3, h4 { margin: 0 0 8px; line-height: 1.3; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 16px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    /* Dokunma hedefleri minimum 44x44px */
+    button, .btn, select, input[type="text"], input[type="number"], textarea {
+      min-height: 44px; font-family: inherit; font-size: 14px;
+      border-radius: 10px;
+    }
+    button, .btn {
+      min-width: 44px; padding: 10px 14px;
+      border: 1px solid var(--card-border); background: var(--bg-soft); color: var(--text);
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active, .btn:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #0f172a; font-weight: 700; }
+    button.success { background: var(--success); border-color: var(--success); color: #052e16; font-weight: 700; }
+    button.warning { background: var(--warning); border-color: var(--warning); color: #271502; font-weight: 700; }
+    button.danger { background: var(--danger-bg); border-color: var(--danger); color: #fca5a5; }
+    button.ghost { background: transparent; border-color: var(--card-border); }
+    button.block { width: 100%; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn-row > button, .btn-row > label.btn { flex: 1 1 auto; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--card-border); padding: 10px 12px;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+    textarea.mono, pre.code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    pre.code-box {
+      background: var(--bg); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 10px; margin: 8px 0;
+      max-height: 185px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+      color: #cbd5e1;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #cbd5e1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: var(--bg-soft); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); }
+    /* Bugün içindeki adım çubuğu */
+    .step-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .step-strip::-webkit-scrollbar { display: none; }
+    .step-chip {
+      flex: 0 0 auto; min-height: 44px; padding: 8px 12px;
+      border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--bg-soft); color: var(--text-muted); font-size: 12px; font-weight: 700;
+    }
+    .step-chip.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .step-chip.done { border-color: var(--success); color: var(--success); }
+    /* Reading vurguları */
+    .reading-text { font-size: 15.5px; line-height: 1.75; color: #e2e8f0; }
+    mark.struct-hl {
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+      padding: 2px 5px; border-radius: 6px; border-bottom: 2px solid var(--accent);
+      cursor: pointer;
+    }
+    /* Alıştırma seçenekleri */
+    .option-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .option-btn {
+      justify-content: flex-start; text-align: left; font-weight: 500;
+      background: var(--bg); border-color: var(--card-border);
+    }
+    .option-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+    .option-btn.correct { border-color: var(--success); background: var(--success-bg); color: #86efac; }
+    .option-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #fca5a5; }
+    /* Kelime diff rozetleri */
+    .diff-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; line-height: 1.6; }
+    .diff-ok { background: var(--success-bg); color: #86efac; padding: 2px 6px; border-radius: 6px; }
+    .diff-miss { background: var(--danger-bg); color: #fca5a5; padding: 2px 6px; border-radius: 6px; text-decoration: line-through; }
+    .diff-extra { background: var(--warning-bg); color: #fcd34d; padding: 2px 6px; border-radius: 6px; }
+    /* 5 sn metin fallback kutusu */
+    .fallback-banner {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid var(--accent);
+    }
+    .fallback-bar {
+      height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 6px;
+    }
+    .fallback-bar-fill {
+      height: 100%; background: var(--accent); width: 100%; transition: width 0.1s linear;
+    }
+    /* Flashcard */
+    .flashcard-box {
+      min-height: 150px; border: 1px dashed var(--accent); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; background: var(--bg-soft); cursor: pointer;
+    }
+    /* Isı haritası */
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; margin-top: 8px;
+    }
+    .hm-col { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; }
+    .hm-cell { border-radius: 3px; background: var(--bg); border: 1px solid rgba(51,65,85,0.5); }
+    .hm-l1 { background: #0c4a6e; }
+    .hm-l2 { background: #0284c7; }
+    .hm-l3 { background: #38bdf8; }
+    .hm-l4 { background: #22c55e; }
+    /* Alt navigasyon */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-height); background: rgba(15, 23, 42, 0.97);
+      border-top: 1px solid var(--card-border);
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    nav.bottom-nav button {
+      min-height: 48px; min-width: 44px; padding: 4px 2px;
+      border: none; border-radius: 0; background: transparent;
+      color: var(--text-muted); flex-direction: column; gap: 2px; font-size: 10px; font-weight: 600;
+    }
+    nav.bottom-nav button.active { color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    nav.bottom-nav svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    /* Toast & Modal */
+    .toast-container {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 300; width: min(92vw, 440px); pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .toast {
+      background: #1e293b; color: var(--text); border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 250; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 16px;
+    }
+    .progress-bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 6px 0; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    .divider { height: 1px; background: var(--card-border); margin: 12px 0; }
+    input[type="file"].hidden-file { display: none; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-wrap">
+      <span class="brand-badge">B2 COACH</span>
+      <strong id="headerLearnerName" style="font-size:14px;">Günlük Döngü</strong>
+    </div>
+    <div class="header-meta">
+      <span class="pill accent" id="headerDayBadge">Gün 0</span>
+      <span class="pill warning" id="headerStreakBadge">0 gün seri</span>
+    </div>
+  </header>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <main class="app-main">
+    <section id="tab-today" class="tab-panel active"></section>
+    <section id="tab-practice" class="tab-panel"></section>
+    <section id="tab-writing" class="tab-panel"></section>
+    <section id="tab-speaking" class="tab-panel"></section>
+    <section id="tab-srs" class="tab-panel"></section>
+    <section id="tab-portfolio" class="tab-panel"></section>
+    <section id="tab-sync" class="tab-panel"></section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Ana Menü">
+    <button type="button" data-tab="today" class="active">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Bugün</span>
+    </button>
+    <button type="button" data-tab="practice">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Pratik</span>
+    </button>
+    <button type="button" data-tab="writing">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Yazma</span>
+    </button>
+    <button type="button" data-tab="speaking">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Konuşma</span>
+    </button>
+    <button type="button" data-tab="srs">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>SRS</span>
+    </button>
+    <button type="button" data-tab="portfolio">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Portfolyo</span>
+    </button>
+    <button type="button" data-tab="sync">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/></svg>
+      <span>Sync</span>
+    </button>
+  </nav>
+
+  <!-- Genel Amaçlı Modal -->
+  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="appModalBody"></div>
+  </div>
+
+  <script>
+    // Yerel depolama anahtarları
+    const STORAGE_KEYS = {
+      PROFILE: 'b2coach_profile_state_v2',
+      PORTFOLIO: 'b2coach_portfolio_data_v2',
+      FLASHCARDS: 'b2coach_flashcards_v2',
+      WRITING_DRAFTS: 'b2coach_writing_drafts_v2',
+      WRITING_HISTORY: 'b2coach_writing_history_v2',
+      SPEAKING_HISTORY: 'b2coach_speaking_history_v2',
+      PRACTICE_HISTORY: 'b2coach_practice_history_v2',
+      TODAY_LESSON: 'b2coach_today_lesson_v2',
+      SESSION_RESULT: 'b2coach_session_result_v2',
+      TODAY_STATE: 'b2coach_today_state_v2',
+      BENCHMARK_PACKET: 'b2coach_benchmark_packet_v2',
+      DEMO_LOADED: 'b2coach_demo_loaded_v2'
+    };
+
+    // Boş başlangıç profili
+    const EMPTY_PROFILE_STATE = {
+      schema_version: '1.0.0',
+      last_updated: null,
+      learner: { name: '', weekly_hours: 0, goal: '', interests: [] },
+      level: { grammar: '', reading: '', listening: '', writing: '', speaking: '', overall: '' },
+      diagnostic: { completed_at: null, raw_scores: {}, error_profile: {} },
+      priority_error_areas: [],
+      modules: {},
+      srs_queue: [],
+      error_log: [],
+      streak: { current: 0, longest: 0, last_active_date: null },
+      history: [],
+      current_day: 0,
+      tomorrow_direction: null,
+      plateau_alerts: []
+    };
+
+    // Boş başlangıç portfolyo verisi
+    const EMPTY_PORTFOLIO_DATA = {
+      historical_hours: 0,
+      heatmap: Array(112).fill(0),
+      best_writing_ids: []
+    };
+
+    // Demo içerik paketi ("Demo İçerikle Dene" butonu ile yüklenir)
+    const DEMO_BUNDLE_JSON = {
+      profile: {
+        schema_version: '1.0.0',
+        last_updated: new Date().toISOString(),
+        learner: {
+          name: 'Hakan',
+          weekly_hours: 6,
+          goal: 'İş toplantılarında ve teknik tartışmalarda akıcı B2+ düzeyine ulaşmak',
+          interests: ['Teknoloji', 'Finans', 'Tiyatro']
+        },
+        level: {
+          grammar: 'B1+',
+          reading: 'B2',
+          listening: 'B1+',
+          writing: 'B1+',
+          speaking: 'B1',
+          overall: 'B1+'
+        },
+        diagnostic: {
+          completed_at: '2026-12-01T10:00:00.000Z',
+          raw_scores: { grammar: 68, vocabulary: 74 },
+          error_profile: { modals_deduction: 'high', conditionals: 'medium' }
+        },
+        priority_error_areas: [
+          { id: 'err_modals', label: 'Modals of Deduction (must/might/can\'t have + V3)', current_accuracy: 65 },
+          { id: 'err_cond3', label: 'Third Conditional (If + had V3, would have V3)', current_accuracy: 70 }
+        ],
+        modules: {
+          mod_w01_tenses: {
+            status: 'mastered',
+            controlled_accuracy: 88,
+            free_production_count: 2,
+            attempts: 3,
+            last_attempt_at: '2026-12-08T19:00:00.000Z',
+            metadata: {
+              title: 'Narrative Tenses & Aspect',
+              label: 'Past Simple vs. Past Perfect',
+              structures: ['had + V3', 'was/were + V-ing']
+            }
+          },
+          mod_w02_modals: {
+            status: 'active',
+            controlled_accuracy: 75,
+            free_production_count: 1,
+            attempts: 2,
+            last_attempt_at: '2026-12-13T20:15:00.000Z',
+            metadata: {
+              title: 'Modals of Deduction',
+              label: 'Past Certainty & Possibility',
+              structures: ['must have + V3', 'might have + V3', 'can\'t have + V3']
+            }
+          }
+        },
+        srs_queue: [
+          { item_id: 'srs01', module_id: 'mod_w01_tenses', due_date: '2026-12-14', interval_days: 3, ease: 2.5, reps: 1 }
+        ],
+        error_log: [
+          {
+            date: '2026-12-13T20:10:00.000Z',
+            category: 'Modals of Deduction',
+            wrong: 'The server must crash last night.',
+            correct: 'The server must have crashed last night.',
+            rule: 'Geçmişe dair güçlü çıkarımda must + have + V3 kullanılır.',
+            new_sentence: 'They must have deployed the hotfix before midnight.',
+            module_id: 'mod_w02_modals',
+            resolved: false
+          }
+        ],
+        streak: { current: 5, longest: 7, last_active_date: '2026-12-13' },
+        history: [
+          { date: '2026-12-12', day_number: 1, focus_title: 'Narrative Tenses Review', accuracy_pct: 82, minutes: 40, completed: true },
+          { date: '2026-12-13', day_number: 2, focus_title: 'Modals of Deduction Intro', accuracy_pct: 75, minutes: 44, completed: true }
+        ],
+        current_day: 3,
+        tomorrow_direction: {
+          focus_1: 'Modals of Deduction — must/might/can\'t have + V3',
+          focus_2: 'Olumsuz kesin çıkarımda couldn\'t/can\'t have ayrımı',
+          rationale_tr: 'Dünkü alıştırmalarda %75 doğruluk yakaladın; mastery gate (%80) için bugünkü kanıt temelli çıkarım pratiği kritik.'
+        },
+        plateau_alerts: []
+      },
+      today_lesson: {
+        schema_version: '1.0.0',
+        date: new Date().toISOString().slice(0, 10),
+        day_number: 3,
+        focus_title: 'Modals of Deduction — must/might/can\'t have',
+        focus_summary_tr: 'Bugün kanıta dayalı geçmiş çıkarım yapılarını bağlam içinde fark edip kontrollü ve serbest üretimde kullanıyoruz.',
+        target_structures: ['must have + V3', 'might have + V3', 'can\'t have + V3'],
+        estimated_minutes: 45,
+        reading_passage: {
+          text: 'When the engineering team arrived on Monday morning, the trading dashboard was completely frozen. Looking at the logs, Selin realized that an automated script must have overloaded the database at 3:00 AM. "It can\'t have been a manual deployment," she explained during the stand-up, "because nobody had access credentials active over the weekend." However, the junior developer noted that a third-party webhook might have triggered the retry loop unexpectedly.',
+          target_structure_highlights: [
+            { phrase: 'must have overloaded', structure: 'must have + V3', explanation: 'Log kayıtlarındaki güçlü kanıta dayalı %95 kesin geçmiş çıkarım.' },
+            { phrase: 'can\'t have been', structure: 'can\'t have + V3', explanation: 'Hafta sonu yetki olmaması kanıtıyla geçmişte imkansızlık bildirir.' },
+            { phrase: 'might have triggered', structure: 'might have + V3', explanation: 'Geçmişteki olası ama kesin olmayan bir nedeni ifade eder.' }
+          ]
+        },
+        rule_discovery: {
+          questions: [
+            {
+              id: 'rd01',
+              prompt: '"The server can\'t have been hacked" cümlesinde konuşmacı ne kadar emindir?',
+              options: ['Bunun imkansız olduğundan neredeyse %100 emin', 'Sadece düşük bir ihtimalden bahsediyor', 'Gelecekte olacağını tahmin ediyor'],
+              answer: 'Bunun imkansız olduğundan neredeyse %100 emin'
+            },
+            {
+              id: 'rd02',
+              prompt: 'Geçmişe dair çıkarım yaparken modal fiilden hemen sonra hangi yapı gelir?',
+              options: ['have + V3 (Past Participle)', 'had + V-ing', 'to + V1'],
+              answer: 'have + V3 (Past Participle)'
+            }
+          ],
+          rule_card: 'Geçmişe dönük kanıt yorumlarken: Güçlü kanıt varsa "must have + V3", imkansız görünüyorsa "can\'t / couldn\'t have + V3", sadece olasılık varsa "might / may / could have + V3" kullanılır.'
+        },
+        controlled_exercises: [
+          {
+            id: 'ce01',
+            type: 'mcq',
+            prompt: 'All the lights are off and the door is locked. They ___ left already.',
+            options: ['must have', 'can\'t have', 'must'],
+            answer: 'must have',
+            explanation: 'Işıkların kapalı ve kapının kilitli olması güçlü kanıttır: must have + V3.'
+          },
+          {
+            id: 'ce02',
+            type: 'gap_fill',
+            prompt: 'She ___ (not / see) your message yet, otherwise she would have replied.',
+            options: ['can\'t have seen', 'must have seen', 'might see'],
+            answer: 'can\'t have seen',
+            explanation: 'Henüz cevap vermemiş olması mesajı görmüş olamayacağını gösterir: can\'t have seen.'
+          },
+          {
+            id: 'ce03',
+            type: 'error_correction',
+            prompt: 'Hatalı cümleyi düzeltin: "He might forgot to attach the report."',
+            options: ['He might have forgotten to attach the report.', 'He might has forgotten to attach the report.', 'He must forget to attach the report.'],
+            answer: 'He might have forgotten to attach the report.',
+            explanation: 'Modal + have + V3 kuralı gereği "forgotten" kullanılmalıdır.'
+          },
+          {
+            id: 'ce04',
+            type: 'mcq',
+            prompt: 'I am not sure why the client cancelled, they ___ found a cheaper vendor.',
+            options: ['might have', 'can\'t have', 'must'],
+            answer: 'might have',
+            explanation: '"I am not sure" belirsizlik bildirdiği için olasılık modalı "might have" uygundur.'
+          },
+          {
+            id: 'ce05',
+            type: 'mcq',
+            prompt: 'You ___ finished a 50-page audit in ten minutes! That is impossible.',
+            options: ['can\'t have', 'must have', 'might have'],
+            answer: 'can\'t have',
+            explanation: 'İmkansızlık vurgusu için geçmişte "can\'t have + V3" kullanılır.'
+          }
+        ],
+        dictogloss_items: [
+          { id: 'dg01', sentence: 'The automated script must have overloaded the server overnight.' },
+          { id: 'dg02', sentence: 'They can\'t have approved the budget without reviewing the risks.' }
+        ],
+        transformation_items: [
+          {
+            id: 'tr01',
+            source: 'I am sure she missed the early flight. (must)',
+            expected: ['She must have missed the early flight.', 'She must have missed the early flight']
+          },
+          {
+            id: 'tr02',
+            source: 'It is impossible that they knew the password. (can\'t)',
+            expected: ['They can\'t have known the password.', 'They cannot have known the password.']
+          }
+        ],
+        free_production: {
+          type: 'writing',
+          writing_prompt: {
+            id: 'wr03',
+            title: 'Unexpected System Outage Post-Mortem',
+            prompt: 'Write a short workplace update explaining what probably happened during a sudden project delay or system outage. Use must have, might have, and can\'t have at least once each.',
+            min_words: 80
+          }
+        },
+        speaking_card: {
+          id: 'sp03',
+          topic: 'Explaining a Sudden Mistake at Work',
+          target_structures: ['must have + V3', 'might have + V3', 'can\'t have + V3'],
+          time_boxes: [4, 3, 2],
+          success_criteria: ['En az 3 geçmiş çıkarım yapısı kullan', 'Sebep-sonuç bağlaçları ekle'],
+          llm_instructions: 'Act as a supportive B2 English coach. Listen to my explanation of a workplace incident and correct only my past modal deductions.'
+        },
+        srs_review_items: [
+          {
+            id: 'srs01',
+            module_id: 'mod_w01_tenses',
+            prompt: 'By the time we joined the call, the team ___ already ___ the agenda.',
+            options: ['had / finalized', 'have / finalized', 'was / finalizing'],
+            answer: 'had / finalized',
+            explanation: 'Geçmişteki bir eylemden önce tamamlanan eylem için Past Perfect (had + V3) kullanılır.'
+          }
+        ],
+        notes_tr: 'Bugün %80 kontrollü doğruluk ve 1 serbest yazma tamamlarsan Modals of Deduction modülünde Mastery Gate kilidini açmaya çok yaklaşacaksın.'
+      },
+      portfolio: {
+        historical_hours: 14.5,
+        heatmap: Array.from({ length: 112 }, (_, i) => (i > 90 ? (i % 4) + 1 : (i % 5 === 0 ? 1 : 0))),
+        best_writing_ids: ['wh_demo_1']
+      },
+      flashcards: [
+        { id: 'fc1', front: 'must have + V3', back: 'Güçlü kanıta dayalı geçmiş çıkarım (Kesin ...-mıştır)', box: 2, nextReview: '2026-12-14' },
+        { id: 'fc2', front: 'can\'t have + V3', back: 'Geçmişte imkansızlık çıkarımı (...-mış olamaz)', box: 1, nextReview: '2026-12-14' }
+      ],
+      writing_history: [
+        {
+          id: 'wh_demo_1',
+          date: '2026-12-12',
+          title: 'Remote Work Productivity Shift',
+          text: 'When companies transitioned to hybrid models, managers initially worried that output might drop. However, teams that had already established clear documentation habits adapted smoothly and delivered projects ahead of schedule.',
+          word_count: 35,
+          structures: ['had + V3']
+        }
+      ],
+      speaking_history: [
+        {
+          card_id: 'sp02',
+          date: '2026-12-13',
+          topic: 'Project Timeline Review',
+          llm_session_summary: 'Gemini ile 3 turluk senaryo konuşması yapıldı; past modals vurgusu çalışıldı.',
+          self_rating_1_5: 4,
+          structures_used: ['must have + V3'],
+          what_went_well: 'Akıcı giriş ve net zaman sıralaması',
+          what_to_fix: 'can\'t have yerine didn\'t must deme eğilimi'
+        }
+      ],
+      practice_history: [
+        { date: '2026-12-13', focus_title: 'Modals of Deduction Intro', controlled_pct: 75, dictogloss_passed: '2/3', transformation_passed: '2/3' }
+      ]
+    };
+
+    // Uygulama içi geçici çalışma durumu (sayfa yenilemede localStorage ile senkron)
+    let sessionRuntime = {
+      activeTodayStep: 'reading',
+      startTimeMs: Date.now(),
+      highlightNote: '',
+      readingDone: false,
+      rdAnswers: {},
+      rdRevealed: false,
+      ceAnswers: {},
+      ceEvaluated: false,
+      dgInputs: {},
+      dgResults: {},
+      trInputs: {},
+      trResults: {},
+      writingText: '',
+      writingSeconds: 0,
+      writingTimerId: null,
+      speakingRating: 4,
+      speakingTimerId: null,
+      speakingSecondsLeft: 0,
+      srsAnswers: {},
+      srsEvaluated: false,
+      dailyWins: [],
+      hardestPart: 'Dictogloss',
+      easiestPart: 'Reading',
+      fcIndex: 0,
+      fcFlipped: false,
+      resetConfirmArmed: false
+    };
+
+    // JSON okuma ve yazma yardımcıları
+    function safeJsonParse(raw, fallback) {
+      if (!raw || typeof raw !== 'string') return fallback;
+      try {
+        const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        return JSON.parse(cleaned);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    // HTML özel karakterlerini güvenli hale getirir
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Nesneleri derinlemesine birleştirir
+    function deepMerge(target, source) {
+      if (!source || typeof source !== 'object') return target;
+      const out = Array.isArray(target) ? [...target] : { ...target };
+      Object.keys(source).forEach((key) => {
+        const srcVal = source[key];
+        const tgtVal = out[key];
+        if (srcVal && typeof srcVal === 'object' && !Array.isArray(srcVal) && tgtVal && typeof tgtVal === 'object' && !Array.isArray(tgtVal)) {
+          out[key] = deepMerge(tgtVal, srcVal);
+        } else {
+          out[key] = srcVal;
+        }
+      });
+      return out;
+    }
+
+    // Alt-üst bildirim balonu gösterir (alert yerine)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // Metni panoya kopyalar (mobil uyumlu yedekli)
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || 'Panoya kopyalandı', 'success');
+        }).catch(() => fallbackCopyText(text, successMsg));
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    // Clipboard API yoksa textarea seçimiyle kopyalar
+    function fallbackCopyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Panoya kopyalandı', 'success');
+      } catch (e) {
+        showToast('Kopyalama başarısız oldu, metni seçip kopyalayın.', 'error');
+      }
+      ta.remove();
+    }
+
+    // JSON dosyasını telefona indirir
+    function downloadJsonFile(filename, dataObj) {
+      const jsonStr = JSON.stringify(dataObj, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        a.remove();
+      }, 200);
+      showToast(`${filename} indirildi`, 'success');
+    }
+
+    // Sesli okuma yapar; yoksa veya hata verirse 5 sn metin fallback gösterir
+    function speakWithFallback(text, fallbackBoxId) {
+      const triggerFallback = () => {
+        const box = document.getElementById(fallbackBoxId);
+        if (!box) return;
+        box.innerHTML = `
+          <div class="fallback-banner">
+            <div class="small muted">Ses kullanılamıyor — 5 sn metin önizlemesi:</div>
+            <div style="font-weight:700; margin-top:4px;">${escapeHtml(text)}</div>
+            <div class="fallback-bar"><div class="fallback-bar-fill" id="${fallbackBoxId}_bar"></div></div>
+          </div>`;
+        const start = Date.now();
+        const duration = 5000;
+        const iv = setInterval(() => {
+          const elapsed = Date.now() - start;
+          const pct = Math.max(0, 100 - (elapsed / duration) * 100);
+          const bar = document.getElementById(`${fallbackBoxId}_bar`);
+          if (bar) bar.style.width = `${pct}%`;
+          if (elapsed >= duration) {
+            clearInterval(iv);
+            if (box) box.innerHTML = '<div class="small muted">5 sn süre doldu. Duyduğun/gördüğün cümleyi yaz.</div>';
+          }
+        }, 100);
+      };
+
+      if ('speechSynthesis' in window && window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.94;
+          utter.onerror = () => triggerFallback();
+          window.speechSynthesis.speak(utter);
+          showToast('Sesli okunuyor (duyulmazsa 5 sn Metin butonunu kullan)', 'info');
+        } catch (e) {
+          triggerFallback();
+        }
+      } else {
+        triggerFallback();
+      }
+    }
+
+    // State ve veri erişim katmanı
+    function getProfileState() {
+      return safeJsonParse(localStorage.getItem(STORAGE_KEYS.PROFILE), JSON.parse(JSON.stringify(EMPTY_PROFILE_STATE)));
+    }
+    function saveProfileState(profile) {
+      profile.last_updated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+      updateHeaderBadges();
+    }
+    function getPortfolioData() {
+      return safeJsonParse(localStorage.getItem(STORAGE_KEYS.PORTFOLIO), JSON.parse(JSON.stringify(EMPTY_PORTFOLIO_DATA)));
+    }
+    function savePortfolioData(data) {
+      localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(data));
+    }
+    function getTodayState() {
+      const profile = getProfileState();
+      if (!profile.learner || !profile.learner.name) return 'no_profile';
+      const saved = localStorage.getItem(STORAGE_KEYS.TODAY_STATE);
+      return saved || (getTodayLesson() ? 'studying' : 'need_lesson');
+    }
+    function setTodayState(newState) {
+      localStorage.setItem(STORAGE_KEYS.TODAY_STATE, newState);
+    }
+
+    // Günlük ders ve oturum sonucu yönetimi
+    function getTodayLesson() {
+      return safeJsonParse(localStorage.getItem(STORAGE_KEYS.TODAY_LESSON), null);
+    }
+    function saveTodayLesson(json) {
+      localStorage.setItem(STORAGE_KEYS.TODAY_LESSON, JSON.stringify(json));
+    }
+    function clearTodayLesson() {
+      localStorage.removeItem(STORAGE_KEYS.TODAY_LESSON);
+    }
+    function getSessionResult() {
+      return safeJsonParse(localStorage.getItem(STORAGE_KEYS.SESSION_RESULT), null);
+    }
+    function saveSessionResult(json) {
+      localStorage.setItem(STORAGE_KEYS.SESSION_RESULT, JSON.stringify(json));
+    }
+    function clearSessionResult() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION_RESULT);
+    }
+
+    // Doğrulama (Validation) fonksiyonları
+    function validateTodayLesson(json) {
+      if (!json || typeof json !== 'object') return { valid: false, error: 'Geçersiz JSON nesnesi.' };
+      if (!json.focus_title || typeof json.focus_title !== 'string') return { valid: false, error: 'focus_title alanı eksik.' };
+      if (!json.reading_passage || !json.reading_passage.text) return { valid: false, error: 'reading_passage.text alanı eksik.' };
+      if (!Array.isArray(json.controlled_exercises) || json.controlled_exercises.length === 0) {
+        return { valid: false, error: 'controlled_exercises dizisi en az 1 soru içermeli.' };
+      }
+      return { valid: true };
+    }
+
+    function validateSessionResult(json) {
+      if (!json || typeof json !== 'object') return { valid: false, error: 'Oturum sonucu nesnesi eksik.' };
+      if (!json.results || typeof json.results !== 'object') return { valid: false, error: 'results alanı eksik.' };
+      return { valid: true };
+    }
+
+    function validateGemAnalysis(json) {
+      if (!json || typeof json !== 'object') return { valid: false, error: 'Geçersiz analiz JSON nesnesi.' };
+      if (!json.updated_profile_state && !json.feedback_to_learner) {
+        return { valid: false, error: 'updated_profile_state veya feedback_to_learner bulunamadı.' };
+      }
+      return { valid: true };
+    }
+
+    // Sabah prompt şablonunu üretir
+    function generateMorningPrompt() {
+      const profile = getProfileState();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nextDay = (profile.current_day || 0) + 1;
+      const dueSrs = (profile.srs_queue || []).filter((item) => !item.due_date || item.due_date <= todayStr);
+      const dirText = profile.tomorrow_direction
+        ? JSON.stringify(profile.tomorrow_direction)
+        : 'İlk gün: Tanışma ve profil hedeflerine uygun başlangıç odağı';
+
+      return `Sen B2 Coach İngilizce öğretim tasarımcısısın. Aşağıda bir öğrencinin güncel profilini ve varsa dünkü yönlendirmeyi veriyorum. Bugün için 45 dakikalık bir ders içeriği üret. SADECE JSON döndür, başka bir şey yazma.
+
+JSON şeması (tam uy):
+{
+  "schema_version": "1.0.0",
+  "date": "${todayStr}",
+  "day_number": ${nextDay},
+  "focus_title": "...",
+  "focus_summary_tr": "...",
+  "target_structures": ["...", "..."],
+  "estimated_minutes": 45,
+  "reading_passage": {
+    "text": "...",
+    "target_structure_highlights": [
+      { "phrase": "...", "structure": "...", "explanation": "..." }
+    ]
+  },
+  "rule_discovery": {
+    "questions": [ { "id": "rd01", "prompt": "...", "options": ["..."], "answer": "..." } ],
+    "rule_card": "..."
+  },
+  "controlled_exercises": [
+    { "id": "ce01", "type": "mcq", "prompt": "...", "options": ["..."], "answer": "...", "explanation": "..." }
+  ],
+  "dictogloss_items": [ { "id": "dg01", "sentence": "..." } ],
+  "transformation_items": [
+    { "id": "tr01", "source": "...", "expected": ["..."] }
+  ],
+  "free_production": {
+    "type": "writing",
+    "writing_prompt": { "id": "wr01", "title": "...", "prompt": "...", "min_words": 80 }
+  },
+  "speaking_card": {
+    "id": "sp01", "topic": "...", "target_structures": ["..."],
+    "time_boxes": [4, 3, 2], "success_criteria": ["..."],
+    "llm_instructions": "..."
+  },
+  "srs_review_items": [
+    { "id": "srs01", "module_id": "...", "prompt": "...", "options": ["..."], "answer": "...", "explanation": "..." }
+  ],
+  "notes_tr": "..."
+}
+
+Pedagojik kurallar:
+- Sadece 1-2 hedef yapıya odaklan (haftalık 1-2 hata kuralı).
+- controlled_exercises: en az 5, en fazla 10 soru.
+- dictogloss_items: 2-3 cümle (target_structures'ı kullanır).
+- transformation_items: 2-3 item (expected array alternatifli).
+- free_production.type: "writing" veya "speaking" (birini seç) — nadiren "both".
+- srs_review_items: srs_queue'da vadesi gelen varsa onlardan (${dueSrs.length} adet vadesi gelmiş); yoksa boş.
+- Zorluk: controlled_accuracy +%10 hedefi (mevcut seviyeye göre).
+- İçerik İngilizce, açıklamalar (focus_summary_tr, rule_card, notes_tr, explanation'lar) Türkçe.
+
+Dünkü yönlendirme (tomorrow_direction):
+${dirText}
+
+Öğrenci profili:
+${JSON.stringify(profile, null, 2)}`;
+    }
+
+    // Akşam prompt şablonunu ve oturum sonucunu üretir
+    function generateEveningPrompt() {
+      const profile = getProfileState();
+      const result = getSessionResult() || buildSessionResultFromRuntime();
+      const nextDay = (result.day_number || profile.current_day || 1) + 1;
+
+      return `Sen B2 Coach İngilizce öğretim tasarımcısısın. Aşağıda bir öğrencinin güncel profili ve bugünkü çalışma sonucu var. Analiz et ve SADECE JSON döndür:
+
+{
+  "schema_version": "1.0.0",
+  "updated_profile_state": {
+    "level": { ... },
+    "modules": { ... },
+    "priority_error_areas": [ ... ],
+    "error_log": [ ... ],
+    "srs_queue": [ ... ],
+    "streak": { ... },
+    "history": [ ... ],
+    "current_day": ${nextDay},
+    "tomorrow_direction": {
+      "focus_1": "...", "focus_2": "...", "rationale_tr": "..."
+    }
+  },
+  "feedback_to_learner": {
+    "summary_tr": "...", "focus_1": "...", "focus_2": "...",
+    "error_log_additions": [ ... ]
+  }
+}
+
+Pedagojik kurallar:
+- SADECE haftanın 1-2 hedef hatasına odaklan.
+- Mastery gate: controlled_accuracy >= 80 VE free_production_count == 2 değilse status = "active" kalır. Yeni mastered'a YALNIZCA ikisi de sağlanmışsa çek.
+- free_production_count: bugünkü writing/speaking'te hedef yapı 2 farklı görevde doğru kullanıldıysa +1 (maks 2).
+- SRS: yanlış cevaplananlar interval_days = 1, reps = 0; doğru cevaplananlar [1,3,7,14,30][reps].
+- error_log_additions: bugünkü writing'de ve speaking reflection'ında hedef yapılarla ilgili hataları yapılandırılmış ekle.
+- tomorrow_direction: yarının en önemli 1-2 odağı + Türkçe gerekçe.
+- history'ye bugünkü satırı ekle.
+- updated_profile_state SADECE DEĞİŞEN alanları içersin; HTML deepMerge yapacak.
+
+Öğrenci profili:
+${JSON.stringify(profile, null, 2)}
+
+Bugünkü çalışma sonucu (session_result.json):
+${JSON.stringify(result, null, 2)}`;
+    }
+
+    // Sabah ve akşam prompt kopyalama yardımcıları
+    function copyMorningPromptToClipboard() {
+      copyTextToClipboard(generateMorningPrompt(), 'Sabah promptu kopyalandı! Gemini\'ye yapıştır.');
+    }
+    function copyEveningPromptToClipboard() {
+      copyTextToClipboard(generateEveningPrompt(), 'Akşam analizi promptu + sonuçlar kopyalandı!');
+    }
+    function exportSessionResult() {
+      const result = getSessionResult() || buildSessionResultFromRuntime();
+      downloadJsonFile(`session_result_day${result.day_number || 1}.json`, result);
+    }
+
+    // Bugünkü ders JSON'unu doğrular, kaydeder ve studying state'ine geçirir
+    function applyTodayLesson(json) {
+      const check = validateTodayLesson(json);
+      if (!check.valid) {
+        showToast(`Ders JSON hatası: ${check.error}`, 'error');
+        return false;
+      }
+      saveTodayLesson(json);
+      sessionRuntime.activeTodayStep = 'reading';
+      sessionRuntime.startTimeMs = Date.now();
+      sessionRuntime.rdAnswers = {};
+      sessionRuntime.rdRevealed = false;
+      sessionRuntime.ceAnswers = {};
+      sessionRuntime.ceEvaluated = false;
+      sessionRuntime.dgInputs = {};
+      sessionRuntime.dgResults = {};
+      sessionRuntime.trInputs = {};
+      sessionRuntime.trResults = {};
+      sessionRuntime.srsAnswers = {};
+      sessionRuntime.srsEvaluated = false;
+      setTodayState('studying');
+      showToast('Bugünün dersi yüklendi! İyi çalışmalar.', 'success');
+      renderAll();
+      return true;
+    }
+
+    // Akşam Gemini analiz JSON'unu profile uygular ve done state'ine geçirir
+    function applyGemAnalysis(json) {
+      const check = validateGemAnalysis(json);
+      if (!check.valid) {
+        showToast(`Analiz JSON hatası: ${check.error}`, 'error');
+        return false;
+      }
+      let profile = getProfileState();
+      if (json.updated_profile_state) {
+        profile = deepMerge(profile, json.updated_profile_state);
+      }
+      if (json.feedback_to_learner) {
+        profile.last_feedback = json.feedback_to_learner;
+        if (json.feedback_to_learner.tomorrow_direction && !profile.tomorrow_direction) {
+          profile.tomorrow_direction = json.feedback_to_learner.tomorrow_direction;
+        }
+        const additions = json.feedback_to_learner.error_log_additions;
+        if (Array.isArray(additions) && additions.length > 0) {
+          profile.error_log = [...(profile.error_log || []), ...additions];
+        }
+      }
+      // Isı haritasında bugünü işaretle
+      const portfolio = getPortfolioData();
+      if (Array.isArray(portfolio.heatmap) && portfolio.heatmap.length > 0) {
+        const lastIdx = portfolio.heatmap.length - 1;
+        portfolio.heatmap[lastIdx] = Math.min(4, (portfolio.heatmap[lastIdx] || 0) + 2);
+      }
+      const res = getSessionResult();
+      if (res && res.time_spent_minutes) {
+        portfolio.historical_hours = Number(((portfolio.historical_hours || 0) + res.time_spent_minutes / 60).toFixed(1));
+      }
+      savePortfolioData(portfolio);
+      saveProfileState(profile);
+      setTodayState('done');
+      showToast('Analiz uygulandı ve yarının odağı kaydedildi!', 'success');
+      renderAll();
+      return true;
+    }
+
+    // Anlık oturum istatistiklerini hesaplar
+    function getSessionStats() {
+      const lesson = getTodayLesson();
+      if (!lesson) return { ceCorrect: 0, ceTotal: 0, cePct: 0, dgPassed: 0, dgTotal: 0, trCorrect: 0, trTotal: 0, srsCorrect: 0, srsTotal: 0, wordCount: 0, minutes: 0 };
+
+      const ceList = lesson.controlled_exercises || [];
+      let ceCorrect = 0;
+      const failures = [];
+      ceList.forEach((item) => {
+        const chosen = sessionRuntime.ceAnswers[item.id];
+        if (chosen && chosen === item.answer) {
+          ceCorrect++;
+        } else if (sessionRuntime.ceEvaluated) {
+          failures.push({ exercise_id: item.id, chosen: chosen || '(boş)', correct: item.answer });
+        }
+      });
+      const cePct = ceList.length ? Math.round((ceCorrect / ceList.length) * 100) : 0;
+
+      const dgList = lesson.dictogloss_items || [];
+      const dgPassed = dgList.filter((item) => sessionRuntime.dgResults[item.id]?.passed).length;
+
+      const trList = lesson.transformation_items || [];
+      const trCorrect = trList.filter((item) => sessionRuntime.trResults[item.id]?.passed).length;
+
+      const srsList = lesson.srs_review_items || [];
+      const srsCorrect = srsList.filter((item) => sessionRuntime.srsAnswers[item.id] === item.answer).length;
+
+      const words = (sessionRuntime.writingText || '').trim().split(/\s+/).filter(Boolean);
+      const elapsedMin = Math.max(1, Math.round((Date.now() - sessionRuntime.startTimeMs) / 60000));
+
+      return {
+        ceCorrect,
+        ceTotal: ceList.length,
+        cePct,
+        failures,
+        dgPassed,
+        dgTotal: dgList.length,
+        trCorrect,
+        trTotal: trList.length,
+        srsCorrect,
+        srsTotal: srsList.length,
+        wordCount: words.length,
+        minutes: elapsedMin
+      };
+    }
+
+    // Çalışma bitince session_result.json nesnesini oluşturur
+    function buildSessionResultFromRuntime() {
+      const lesson = getTodayLesson() || {};
+      const stats = getSessionStats();
+      const speakingHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.SPEAKING_HISTORY), []);
+      const todaySpeaking = speakingHist.find((s) => s.card_id === lesson.speaking_card?.id) || null;
+
+      const result = {
+        schema_version: '1.0.0',
+        date: lesson.date || new Date().toISOString().slice(0, 10),
+        day_number: lesson.day_number || (getProfileState().current_day || 1),
+        lesson_focus_title: lesson.focus_title || 'Günlük Oturum',
+        time_spent_minutes: stats.minutes,
+        results: {
+          controlled: {
+            correct: stats.ceCorrect,
+            total: stats.ceTotal,
+            accuracy_pct: stats.cePct,
+            failures: stats.failures
+          },
+          dictogloss: { passed: stats.dgPassed, total: stats.dgTotal },
+          transformation: { correct: stats.trCorrect, total: stats.trTotal },
+          srs_review: { correct: stats.srsCorrect, total: stats.srsTotal }
+        },
+        writing_submission: lesson.free_production?.writing_prompt ? {
+          task_id: lesson.free_production.writing_prompt.id || 'wr01',
+          text: sessionRuntime.writingText || '',
+          word_count: stats.wordCount
+        } : null,
+        speaking_reflection: todaySpeaking,
+        daily_wins: sessionRuntime.dailyWins,
+        self_assessment: {
+          hardest_part: sessionRuntime.hardestPart,
+          easiest_part: sessionRuntime.easiestPart
+        },
+        completed: true
+      };
+      return result;
+    }
+
+    // Çalışmayı bitirip need_feedback state'ine geçer
+    function finishTodayStudy() {
+      const result = buildSessionResultFromRuntime();
+      saveSessionResult(result);
+
+      // Geçmiş pratik ve yazma kayıtlarına ekle
+      const pHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.PRACTICE_HISTORY), []);
+      pHist.unshift({
+        date: result.date,
+        focus_title: result.lesson_focus_title,
+        controlled_pct: result.results.controlled.accuracy_pct,
+        dictogloss_passed: `${result.results.dictogloss.passed}/${result.results.dictogloss.total}`,
+        transformation_passed: `${result.results.transformation.correct}/${result.results.transformation.total}`
+      });
+      localStorage.setItem(STORAGE_KEYS.PRACTICE_HISTORY, JSON.stringify(pHist.slice(0, 50)));
+
+      if (result.writing_submission && result.writing_submission.text.trim().length > 0) {
+        const wHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.WRITING_HISTORY), []);
+        wHist.unshift({
+          id: `wh_${Date.now()}`,
+          date: result.date,
+          title: getTodayLesson()?.free_production?.writing_prompt?.title || result.lesson_focus_title,
+          text: result.writing_submission.text.trim(),
+          word_count: result.writing_submission.word_count,
+          structures: getTodayLesson()?.target_structures || []
+        });
+        localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(wHist.slice(0, 50)));
+      }
+
+      setTodayState('need_feedback');
+      showToast('Çalışma tamamlandı! Şimdi sonuçları Gemini\'ye gönder.', 'success');
+      renderAll();
+    }
+
+    // İki cümleyi kelime bazlı karşılaştırır (Dictogloss ve Transformation için)
+    function computeWordDiff(expectedSentence, userSentence) {
+      const clean = (s) => s.toLowerCase().replace(/[.,!?;:"'()]/g, '').trim().split(/\s+/).filter(Boolean);
+      const expWords = clean(expectedSentence);
+      const usrWords = clean(userSentence);
+      const htmlParts = [];
+      let matched = 0;
+
+      expWords.forEach((ew, idx) => {
+        if (usrWords[idx] === ew || usrWords.includes(ew)) {
+          matched++;
+          htmlParts.push(`<span class="diff-ok">${escapeHtml(ew)}</span>`);
+        } else {
+          htmlParts.push(`<span class="diff-miss">${escapeHtml(ew)}</span>`);
+        }
+      });
+      usrWords.forEach((uw) => {
+        if (!expWords.includes(uw)) {
+          htmlParts.push(`<span class="diff-extra">+${escapeHtml(uw)}</span>`);
+        }
+      });
+
+      const scorePct = expWords.length ? Math.round((matched / expWords.length) * 100) : 0;
+      return { scorePct, passed: scorePct >= 80, html: `<div class="diff-line">${htmlParts.join('')}</div>` };
+    }
+
+    // Dictogloss cevabını kontrol eder
+    function handleCheckDictogloss(itemId) {
+      const lesson = getTodayLesson();
+      const item = (lesson?.dictogloss_items || []).find((x) => x.id === itemId);
+      const inputEl = document.getElementById(`dg_input_${itemId}`);
+      if (!item || !inputEl) return;
+      const userNorm = inputEl.value.trim();
+      if (!userNorm) {
+        showToast('Önce duyduğun veya gördüğün cümleyi yaz.', 'error');
+        return;
+      }
+      sessionRuntime.dgInputs[itemId] = userNorm;
+      sessionRuntime.dgResults[itemId] = computeWordDiff(item.sentence, userNorm);
+      renderTodayScreen();
+    }
+
+    // Transformation cevabını kontrol eder (Bölüm 7.1 kesilen yerin devamı)
+    function handleCheckTransformation(itemId) {
+      const lesson = getTodayLesson();
+      const item = (lesson?.transformation_items || []).find((x) => x.id === itemId);
+      const inputEl = document.getElementById(`tr_input_${itemId}`);
+      if (!item || !inputEl) return;
+      const userNorm = inputEl.value.trim();
+      if (!userNorm) {
+        showToast('Dönüştürülmüş cümleyi yazmalısın.', 'error');
+        return;
+      }
+      sessionRuntime.trInputs[itemId] = userNorm;
+      const candidates = Array.isArray(item.expected) && item.expected.length ? item.expected : [''];
+      let bestDiff = computeWordDiff(candidates[0], userNorm);
+      candidates.forEach((cand) => {
+        const d = computeWordDiff(cand, userNorm);
+        if (d.scorePct > bestDiff.scorePct) bestDiff = d;
+      });
+      sessionRuntime.trResults[itemId] = { ...bestDiff, expectedText: candidates[0] };
+      renderTodayScreen();
+    }
+
+    // Bugün ekranı ana state machine render fonksiyonu
+    function renderTodayScreen() {
+      const container = document.getElementById('tab-today');
+      if (!container) return;
+      const state = getTodayState();
+      const profile = getProfileState();
+
+      if (state === 'no_profile') {
+        container.innerHTML = renderBootstrapFormHtml(profile, false);
+        return;
+      }
+
+      if (state === 'need_lesson') {
+        const weekNum = Math.max(1, Math.ceil((profile.current_day || 1) / 7));
+        const isBenchmarkDue = (profile.current_day > 0) && (weekNum % 4 === 0);
+        const focusTitle = profile.tomorrow_direction?.focus_1 || 'İlk gün: Tanışma ve Seviye Kalibrasyonu';
+        const focusSub = profile.tomorrow_direction?.focus_2 || '';
+        const rationale = profile.tomorrow_direction?.rationale_tr || 'Profil bilgilerine göre bugünün 45 dakikalık B2 Coach dersini Gemini\'den iste.';
+
+        container.innerHTML = `
+          ${isBenchmarkDue ? `
+            <div class="card warning-card">
+              <div class="card-kicker">4 HAFTALIK KONTROL NOKTASI</div>
+              <h3>Mini Benchmark Zamanı!</h3>
+              <p class="muted">4. hafta döngüsüne ulaştın. İlerlemeni ölçmek için Gemini'den Benchmark paketi alabilirsin.</p>
+              <button type="button" class="warning block" onclick="openBenchmarkModal()">Mini Benchmark Aç</button>
+            </div>
+          ` : ''}
+
+          <div class="card highlight">
+            <div class="card-kicker">BUGÜNÜN ODAĞI — GÜN ${(profile.current_day || 0) + 1}</div>
+            <h2>${escapeHtml(focusTitle)}</h2>
+            ${focusSub ? `<div class="pill accent" style="margin-bottom:6px;">${escapeHtml(focusSub)}</div>` : ''}
+            <p class="muted" style="margin-bottom:0;">${escapeHtml(rationale)}</p>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">1. ADIM: BU PROMPTU GEMINI'YE YAPIŞTIR</div>
+            <p class="muted">Aşağıdaki sabah promptu profilini ve dünkü yönlendirmeyi içerir. Kopyalayıp Gemini oturumuna yapıştır.</p>
+            <pre class="code-box">${escapeHtml(generateMorningPrompt())}</pre>
+            <div class="btn-row">
+              <button type="button" class="primary" onclick="copyMorningPromptToClipboard()">Prompt'u Kopyala</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">2. ADIM: GEMINI'DEN GELEN JSON'U BURAYA YAPIŞTIR</div>
+            <textarea id="todayLessonPasteInput" class="mono" placeholder='{"schema_version":"1.0.0","focus_title":"..."}'></textarea>
+            <input type="file" id="todayLessonFileInput" class="hidden-file" accept=".json,application/json" onchange="handleJsonFileSelect(event, 'todayLessonPasteInput')" />
+            <div class="btn-row">
+              <button type="button" class="ghost" onclick="document.getElementById('todayLessonFileInput').click()">Dosya Seç</button>
+              <button type="button" class="success" onclick="applyTodayLessonFromTextarea()">JSON Uygula</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state === 'studying') {
+        container.innerHTML = renderStudyingWorkspaceHtml();
+        return;
+      }
+
+      if (state === 'need_feedback') {
+        const res = getSessionResult() || buildSessionResultFromRuntime();
+        const winsHtml = (res.daily_wins || []).length
+          ? res.daily_wins.map((w) => `<li>${escapeHtml(w.text)} <span class="muted">(${escapeHtml(w.time)})</span></li>`).join('')
+          : '<li class="muted">Bugün özel kazanım notu eklenmedi.</li>';
+
+        container.innerHTML = `
+          <div class="card highlight">
+            <div class="card-kicker">BUGÜNÜN ÖZETİ — GÜN ${res.day_number}</div>
+            <h2>${escapeHtml(res.lesson_focus_title)}</h2>
+            <div class="grid-3" style="margin:10px 0;">
+              <div class="stat-box">
+                <div class="stat-val">${res.results.controlled.correct}/${res.results.controlled.total}</div>
+                <div class="stat-lbl">Kontrollü (%${res.results.controlled.accuracy_pct})</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">${res.results.dictogloss.passed}/${res.results.dictogloss.total}</div>
+                <div class="stat-lbl">Dictogloss</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">${res.results.transformation.correct}/${res.results.transformation.total}</div>
+                <div class="stat-lbl">Transformation</div>
+              </div>
+            </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">
+              <li>Yazma: <strong>${res.writing_submission ? res.writing_submission.word_count + ' kelime' : 'Yok'}</strong></li>
+              <li>Süre: <strong>${res.time_spent_minutes} dk</strong></li>
+              ${winsHtml}
+            </ul>
+            <div class="btn-row">
+              <button type="button" class="ghost" onclick="setTodayState('studying'); renderTodayScreen();">Çalışmaya Dön</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">1. ADIM: SONUÇLARI + PROMPTU GEMINI'YE YAPIŞTIR</div>
+            <pre class="code-box">${escapeHtml(generateEveningPrompt())}</pre>
+            <div class="btn-row">
+              <button type="button" class="primary" onclick="copyEveningPromptToClipboard()">Sonuçları Kopyala</button>
+              <button type="button" class="ghost" onclick="exportSessionResult()">session_result.json İndir</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">2. ADIM: GEMINI'NİN ANALİZ JSON'UNU BURAYA YAPIŞTIR</div>
+            <textarea id="gemAnalysisPasteInput" class="mono" placeholder='{"schema_version":"1.0.0","updated_profile_state":{...},"feedback_to_learner":{...}}'></textarea>
+            <input type="file" id="gemAnalysisFileInput" class="hidden-file" accept=".json,application/json" onchange="handleJsonFileSelect(event, 'gemAnalysisPasteInput')" />
+            <div class="btn-row">
+              <button type="button" class="ghost" onclick="document.getElementById('gemAnalysisFileInput').click()">Dosya Seç</button>
+              <button type="button" class="success" onclick="applyGemAnalysisFromTextarea()">Analizi Uygula</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state === 'done') {
+        const dir = profile.tomorrow_direction || {};
+        const fb = profile.last_feedback || {};
+        const res = getSessionResult();
+        const wins = (res?.daily_wins || []).map((w) => `<li>${escapeHtml(w.text)}</li>`).join('') || '<li>Günlük döngü tamamlandı.</li>';
+
+        container.innerHTML = `
+          <div class="card success-card">
+            <div class="card-kicker">GÜNLÜK DÖNGÜ TAMAMLANDI</div>
+            <h2>Bugün tamam!</h2>
+            ${fb.summary_tr ? `<p>${escapeHtml(fb.summary_tr)}</p>` : ''}
+            <div class="divider"></div>
+            <div class="card-kicker">YARININ ODAĞI</div>
+            <h3>Yarın: ${escapeHtml(dir.focus_1 || 'Yeni B2 Yapısı')}</h3>
+            <p class="muted">${escapeHtml(dir.rationale_tr || 'Sabah yeni ders promptu bu odakla üretilecek.')}</p>
+            <div class="divider"></div>
+            <div class="card-kicker">BUGÜNKÜ KAZANIMLAR</div>
+            <ul style="margin:4px 0 0; padding-left:18px; font-size:13px;">${wins}</ul>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="primary" onclick="switchTab('portfolio')">Portfolyo'ya Git</button>
+              <button type="button" class="ghost" onclick="startNextDayCycle()">Yarının Oturumuna Geç</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Bugün > studying aşamasındaki inline ders adımlarını üretir
+    function renderStudyingWorkspaceHtml() {
+      const lesson = getTodayLesson();
+      if (!lesson) {
+        setTodayState('need_lesson');
+        return '';
+      }
+
+      const steps = [
+        { id: 'reading', label: '1. Reading', done: sessionRuntime.readingDone },
+        { id: 'rule', label: '2. Kural Keşfi', done: sessionRuntime.rdRevealed },
+        { id: 'controlled', label: '3. Kontrollü', done: sessionRuntime.ceEvaluated },
+        { id: 'dictogloss', label: '4. Dictogloss', done: Object.keys(sessionRuntime.dgResults).length > 0 },
+        { id: 'transform', label: '5. Transform', done: Object.keys(sessionRuntime.trResults).length > 0 },
+        { id: 'production', label: '6. Üretim', done: sessionRuntime.writingText.trim().length > 20 },
+        { id: 'srs', label: '7. SRS', done: sessionRuntime.srsEvaluated }
+      ];
+
+      const stepStripHtml = steps.map((s) => `
+        <button type="button" class="step-chip ${sessionRuntime.activeTodayStep === s.id ? 'active' : ''} ${s.done ? 'done' : ''}"
+          onclick="setTodayStep('${s.id}')">${s.label}</button>
+      `).join('');
+
+      let bodyHtml = '';
+      const step = sessionRuntime.activeTodayStep;
+
+      if (step === 'reading') {
+        let passageHtml = escapeHtml(lesson.reading_passage?.text || '');
+        const highlights = lesson.reading_passage?.target_structure_highlights || [];
+        highlights.forEach((hl, idx) => {
+          if (hl.phrase) {
+            const safePhrase = escapeHtml(hl.phrase);
+            passageHtml = passageHtml.replace(
+              safePhrase,
+              `<mark class="struct-hl" onclick="selectReadingHighlight(${idx})">${safePhrase}</mark>`
+            );
+          }
+        });
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 1 — NOTICING (FARK ETME)</div>
+            <h3>${escapeHtml(lesson.focus_title)}</h3>
+            <p class="muted">${escapeHtml(lesson.focus_summary_tr || '')}</p>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" class="ghost" onclick="speakWithFallback(${JSON.stringify(lesson.reading_passage?.text || '')}, 'readingFallbackBox')">Metni Dinle (TTS)</button>
+            </div>
+            <div id="readingFallbackBox"></div>
+            <div class="reading-text">${passageHtml}</div>
+            ${sessionRuntime.highlightNote ? `<div class="fallback-banner" style="margin-top:10px;">${sessionRuntime.highlightNote}</div>` : '<p class="small muted" style="margin-top:8px;">Vurgulu yapılara dokunarak Türkçe açıklamasını gör.</p>'}
+            <div class="btn-row">
+              <button type="button" class="primary" onclick="sessionRuntime.readingDone = true; setTodayStep('rule');">Okudum → Kural Keşfine Geç</button>
+            </div>
+          </div>
+        `;
+      } else if (step === 'rule') {
+        const qs = lesson.rule_discovery?.questions || [];
+        const qHtml = qs.map((q, qi) => `
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:600;">${qi + 1}. ${escapeHtml(q.prompt)}</div>
+            <div class="option-list">
+              ${(q.options || []).map((opt) => {
+                const chosen = sessionRuntime.rdAnswers[q.id];
+                let cls = 'option-btn';
+                if (chosen === opt) cls += ' selected';
+                if (sessionRuntime.rdRevealed) {
+                  if (opt === q.answer) cls += ' correct';
+                  else if (chosen === opt) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" onclick="selectRdOption('${q.id}', ${JSON.stringify(opt)})">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 2 — RULE DISCOVERY</div>
+            <h3>Yapıyı Kendin Keşfet</h3>
+            ${qHtml || '<p class="muted">Bu derste keşif sorusu yok.</p>'}
+            <div class="btn-row">
+              <button type="button" class="primary" onclick="sessionRuntime.rdRevealed = true; renderTodayScreen();">Kural Kartını Aç</button>
+            </div>
+            ${sessionRuntime.rdRevealed ? `
+              <div class="card success-card" style="margin-top:12px; margin-bottom:0;">
+                <div class="card-kicker">KURAL KARTI</div>
+                <p style="margin:0;">${escapeHtml(lesson.rule_discovery?.rule_card || '')}</p>
+                <div class="btn-row">
+                  <button type="button" class="success" onclick="setTodayStep('controlled')">Kontrollü Alıştırmalara Geç</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (step === 'controlled') {
+        const list = lesson.controlled_exercises || [];
+        const stats = getSessionStats();
+        const exHtml = list.map((ex, idx) => `
+          <div style="padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--card-border);">
+            <div style="display:flex; justify-content:space-between; gap:6px;">
+              <strong>${idx + 1}. ${escapeHtml(ex.prompt)}</strong>
+              <span class="pill">${escapeHtml(ex.type || 'mcq')}</span>
+            </div>
+            <div class="option-list">
+              ${(ex.options || []).map((opt) => {
+                const chosen = sessionRuntime.ceAnswers[ex.id];
+                let cls = 'option-btn';
+                if (chosen === opt) cls += ' selected';
+                if (sessionRuntime.ceEvaluated) {
+                  if (opt === ex.answer) cls += ' correct';
+                  else if (chosen === opt) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" onclick="selectCeOption('${ex.id}', ${JSON.stringify(opt)})">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${sessionRuntime.ceEvaluated ? `<div class="small muted" style="margin-top:6px;">${escapeHtml(ex.explanation || '')}</div>` : ''}
+          </div>
+        `).join('');
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 3 — CONTROLLED EXERCISES</div>
+            ${sessionRuntime.ceEvaluated ? `<div class="pill ${stats.cePct >= 80 ? 'success' : 'warning'}" style="margin-bottom:10px;">Sonuç: ${stats.ceCorrect}/${stats.ceTotal} (%${stats.cePct})</div>` : ''}
+            ${exHtml}
+            <div class="btn-row">
+              <button type="button" class="primary" onclick="evaluateControlledExercises()">Değerlendir</button>
+              <button type="button" class="ghost" onclick="setTodayStep('dictogloss')">Sonraki Aşama →</button>
+            </div>
+          </div>
+        `;
+      } else if (step === 'dictogloss') {
+        const items = lesson.dictogloss_items || [];
+        const dgHtml = items.length ? items.map((it, idx) => {
+          const res = sessionRuntime.dgResults[it.id];
+          return `
+            <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--card-border);">
+              <div style="font-weight:700; margin-bottom:6px;">Cümle ${idx + 1}</div>
+              <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+                <button type="button" class="ghost" onclick="speakWithFallback(${JSON.stringify(it.sentence)}, 'dg_fb_${it.id}')">Dinle (TTS / 5 sn Fallback)</button>
+              </div>
+              <div id="dg_fb_${it.id}"></div>
+              <input type="text" id="dg_input_${it.id}" value="${escapeHtml(sessionRuntime.dgInputs[it.id] || '')}" placeholder="Duyduğun cümleyi buraya yaz..." />
+              <div class="btn-row">
+                <button type="button" class="primary" onclick="handleCheckDictogloss('${it.id}')">Karşılaştır</button>
+              </div>
+              ${res ? `
+                <div style="margin-top:8px;">
+                  <span class="pill ${res.passed ? 'success' : 'warning'}">Uyum: %${res.scorePct} (${res.passed ? 'Geçti' : 'Tekrar Dene'})</span>
+                  ${res.html}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') : '<p class="muted">Bu derste dictogloss maddesi yok.</p>';
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 4 — DICTOGLOSS</div>
+            <p class="muted">Cümleyi dinle (veya 5 sn metin önizlemesiyle oku), ardından hafızandan yeniden kur.</p>
+            ${dgHtml}
+            <button type="button" class="ghost block" onclick="setTodayStep('transform')">Transformation Aşamasına Geç →</button>
+          </div>
+        `;
+      } else if (step === 'transform') {
+        const items = lesson.transformation_items || [];
+        const trHtml = items.length ? items.map((it, idx) => {
+          const res = sessionRuntime.trResults[it.id];
+          return `
+            <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--card-border);">
+              <div class="small muted">Kaynak ${idx + 1}:</div>
+              <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(it.source)}</div>
+              <input type="text" id="tr_input_${it.id}" value="${escapeHtml(sessionRuntime.trInputs[it.id] || '')}" placeholder="Hedef yapıyla yeniden yaz..." />
+              <div class="btn-row">
+                <button type="button" class="primary" onclick="handleCheckTransformation('${it.id}')">Kontrol Et</button>
+              </div>
+              ${res ? `
+                <div style="margin-top:8px;">
+                  <span class="pill ${res.passed ? 'success' : 'warning'}">Benzerlik: %${res.scorePct}</span>
+                  <div class="small muted" style="margin-top:4px;">Beklenen: <strong>${escapeHtml(res.expectedText)}</strong></div>
+                  ${res.html}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') : '<p class="muted">Bu derste transformation maddesi yok.</p>';
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 5 — TRANSFORMATION</div>
+            ${trHtml}
+            <button type="button" class="ghost block" onclick="setTodayStep('production')">Üretim Aşamasına Geç →</button>
+          </div>
+        `;
+      } else if (step === 'production') {
+        const prodType = lesson.free_production?.type || 'writing';
+        const wp = lesson.free_production?.writing_prompt;
+        const sc = lesson.speaking_card;
+        const targets = lesson.target_structures || [];
+        const words = (sessionRuntime.writingText || '').trim().split(/\s+/).filter(Boolean).length;
+
+        const targetBadges = targets.map((t) => {
+          const stem = t.split('+')[0].trim().toLowerCase();
+          const hit = stem && sessionRuntime.writingText.toLowerCase().includes(stem);
+          return `<span class="pill ${hit ? 'success' : ''}">${hit ? '✓ ' : ''}${escapeHtml(t)}</span>`;
+        }).join(' ');
+
+        bodyHtml = `
+          ${(prodType === 'writing' || prodType === 'both' || wp) ? `
+            <div class="card">
+              <div class="card-kicker">AŞAMA 6 — FREE PRODUCTION (YAZMA)</div>
+              <h3>${escapeHtml(wp?.title || 'Serbest Yazma Görevi')}</h3>
+              <p class="muted">${escapeHtml(wp?.prompt || 'Hedef yapıları kullanarak kısa bir paragraf yaz.')}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${targetBadges}</div>
+              <textarea id="todayWritingTextarea" oninput="handleTodayWritingInput(this.value)" placeholder="İngilizce metnini buraya yaz...">${escapeHtml(sessionRuntime.writingText)}</textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                <span class="pill ${words >= (wp?.min_words || 60) ? 'success' : 'warning'}">${words} / ${wp?.min_words || 60} kelime</span>
+                <span class="small muted">Otomatik kaydediliyor</span>
+              </div>
+            </div>
+          ` : ''}
+
+          ${(prodType === 'speaking' || prodType === 'both' || sc) ? `
+            <div class="card">
+              <div class="card-kicker">KONUŞMA REFLECTION KARTI (MİKROFONSUZ)</div>
+              <h3>${escapeHtml(sc?.topic || 'Konuşma Pratiği')}</h3>
+              <p class="small muted">4-3-2 dk zaman kutusuyla sesli çalış, ardından aşağıya reflection kaydet.</p>
+              <div class="btn-row">
+                ${(sc?.time_boxes || [4, 3, 2]).map((m) => `<button type="button" class="ghost" onclick="startSpeakingRoundTimer(${m})">${m} dk Başlat</button>`).join('')}
+                <button type="button" class="ghost" onclick="copySpeakingCardToClipboard()">Gem Koç Promptu Kopyala</button>
+              </div>
+              <div id="speakingTimerDisplay" class="small accent" style="margin-top:6px; font-weight:700;"></div>
+              <div class="divider"></div>
+              <div class="field">
+                <label>Gemini Konuşma Özeti (<span id="spkCharCount">0</span> karakter)</label>
+                <textarea id="spkSummaryInput" oninput="updateSummaryCharCounter()" placeholder="Gemini ile yaptığın konuşma pratiğinin kısa özetini yapıştır..."></textarea>
+              </div>
+              <div class="field">
+                <label>Öz Değerlendirme (1-5 Yıldız)</label>
+                <div class="btn-row" id="spkStarRow">${[1,2,3,4,5].map((n) => `<button type="button" class="${sessionRuntime.speakingRating === n ? 'primary' : 'ghost'}" onclick="setStarRating(${n})">${n} ★</button>`).join('')}</div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Ne iyi gitti?</label><input type="text" id="spkWellInput" placeholder="Akıcılık, yapı seçimi..." /></div>
+                <div class="field"><label>Ne düzeltilmeli?</label><input type="text" id="spkFixInput" placeholder="Zaman uyumu, kelime..." /></div>
+              </div>
+              <button type="button" class="primary block" onclick="handleSaveSpeakingReflection()">Konuşma Reflection Kaydet</button>
+            </div>
+          ` : ''}
+        `;
+      } else if (step === 'srs') {
+        const srsList = lesson.srs_review_items || [];
+        const srsHtml = srsList.length ? srsList.map((item, i) => `
+          <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--card-border);">
+            <div style="font-weight:600;">${i + 1}. ${escapeHtml(item.prompt)}</div>
+            <div class="option-list">
+              ${(item.options || []).map((opt) => {
+                const chosen = sessionRuntime.srsAnswers[item.id];
+                let cls = 'option-btn';
+                if (chosen === opt) cls += ' selected';
+                if (sessionRuntime.srsEvaluated) {
+                  if (opt === item.answer) cls += ' correct';
+                  else if (chosen === opt) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" onclick="sessionRuntime.srsAnswers['${item.id}'] = ${JSON.stringify(opt)}; renderTodayScreen();">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${sessionRuntime.srsEvaluated ? `<div class="small muted" style="margin-top:6px;">${escapeHtml(item.explanation || '')}</div>` : ''}
+          </div>
+        `).join('') : '<p class="muted">Bugün için vadesi gelmiş SRS tekrarı yok.</p>';
+
+        bodyHtml = `
+          <div class="card">
+            <div class="card-kicker">AŞAMA 7 — SRS TEKRARI</div>
+            ${srsHtml}
+            ${srsList.length ? `<button type="button" class="primary block" onclick="sessionRuntime.srsEvaluated = true; renderTodayScreen();">SRS Cevaplarını Değerlendir</button>` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card" style="padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div class="card-kicker" style="margin:0;">AKTİF OTURUM — GÜN ${lesson.day_number || 1}</div>
+              <strong style="font-size:14px;">${escapeHtml(lesson.focus_title)}</strong>
+            </div>
+            <span class="pill accent">~${lesson.estimated_minutes || 45} dk</span>
+          </div>
+        </div>
+
+        <div class="step-strip">${stepStripHtml}</div>
+        ${bodyHtml}
+
+        <div class="card">
+          <div class="card-kicker">GÜNLÜK KAZANIM EKLE & OTURUMU TAMAMLA</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="dailyWinInput" placeholder="Bugün neyi başardın? (Örn: must have yapısını hatasız kurdum)" />
+            <button type="button" class="ghost" onclick="addDailyWin()">Ekle</button>
+          </div>
+          ${sessionRuntime.dailyWins.length ? `<ul style="margin:8px 0 0; padding-left:18px; font-size:13px;">${sessionRuntime.dailyWins.map((w) => `<li>${escapeHtml(w.text)} (${w.time})</li>`).join('')}</ul>` : ''}
+          <div class="divider"></div>
+          <button type="button" class="success block" onclick="finishTodayStudy()">Çalışmayı Bitir ve Akşam Sonucunu Oluştur</button>
+        </div>
+      `;
+    }
+
+    // Bugün içindeki etkileşim yardımcıları
+    function setTodayStep(stepId) {
+      sessionRuntime.activeTodayStep = stepId;
+      renderTodayScreen();
+    }
+    function selectReadingHighlight(idx) {
+      const lesson = getTodayLesson();
+      const hl = lesson?.reading_passage?.target_structure_highlights?.[idx];
+      if (!hl) return;
+      sessionRuntime.highlightNote = `<strong>${escapeHtml(hl.phrase)}</strong> (${escapeHtml(hl.structure)}): ${escapeHtml(hl.explanation)}`;
+      renderTodayScreen();
+    }
+    function selectRdOption(qId, opt) {
+      sessionRuntime.rdAnswers[qId] = opt;
+      renderTodayScreen();
+    }
+    function selectCeOption(exId, opt) {
+      sessionRuntime.ceAnswers[exId] = opt;
+      renderTodayScreen();
+    }
+    function evaluateControlledExercises() {
+      sessionRuntime.ceEvaluated = true;
+      showToast('Kontrollü alıştırmalar puanlandı!', 'success');
+      renderTodayScreen();
+    }
+    function handleTodayWritingInput(val) {
+      sessionRuntime.writingText = val;
+      localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, val);
+    }
+    function addDailyWin() {
+      const inp = document.getElementById('dailyWinInput');
+      if (!inp || !inp.value.trim()) return;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sessionRuntime.dailyWins.push({ text: inp.value.trim(), time: timeStr });
+      inp.value = '';
+      showToast('Günlük kazanım eklendi', 'success');
+      renderTodayScreen();
+    }
+    function applyTodayLessonFromTextarea() {
+      const raw = document.getElementById('todayLessonPasteInput')?.value || '';
+      const parsed = safeJsonParse(raw, null);
+      if (!parsed) {
+        showToast('JSON ayrıştırılamadı. Formatı kontrol et.', 'error');
+        return;
+      }
+      applyTodayLesson(parsed);
+    }
+    function applyGemAnalysisFromTextarea() {
+      const raw = document.getElementById('gemAnalysisPasteInput')?.value || '';
+      const parsed = safeJsonParse(raw, null);
+      if (!parsed) {
+        showToast('Analiz JSON ayrıştırılamadı.', 'error');
+        return;
+      }
+      applyGemAnalysis(parsed);
+    }
+    function startNextDayCycle() {
+      clearTodayLesson();
+      clearSessionResult();
+      setTodayState('need_lesson');
+      showToast('Yeni gün döngüsü hazır! Sabah promptunu kopyalayabilirsin.', 'info');
+      renderAll();
+    }
+
+    // Dosya seçiciden textarea içine JSON yükler
+    function handleJsonFileSelect(event, targetTextareaId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const ta = document.getElementById(targetTextareaId);
+        if (ta) ta.value = e.target.result || '';
+        showToast(`${file.name} yüklendi. Şimdi Uygula butonuna bas.`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    // Bootstrap (Tanışma) formu HTML'ini üretir
+    function renderBootstrapFormHtml(profile, inModal) {
+      const l = profile.learner || {};
+      const lv = profile.level || {};
+      return `
+        <div class="${inModal ? '' : 'card highlight'}">
+          <div class="card-kicker">B2 COACH KURULUMU</div>
+          <h2>Öğrenci Profilini Oluştur</h2>
+          <p class="muted">Tüm veriler sadece telefonunda (localStorage) saklanır. Gemini promptların bu profile göre otomatik üretilecek.</p>
+          <div class="field">
+            <label>Adın</label>
+            <input type="text" id="bsName" value="${escapeHtml(l.name || '')}" placeholder="Örn: Hakan" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Mevcut Seviye</label>
+              <select id="bsLevel">
+                <option value="B1" ${lv.overall === 'B1' ? 'selected' : ''}>B1 (Orta Altı)</option>
+                <option value="B1+" ${!lv.overall || lv.overall === 'B1+' ? 'selected' : ''}>B1+ (B2 Geçiş)</option>
+                <option value="B2" ${lv.overall === 'B2' ? 'selected' : ''}>B2 (Orta Üstü)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Haftalık Hedef (Saat)</label>
+              <input type="number" id="bsHours" min="1" max="30" value="${l.weekly_hours || 6}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Ana Öğrenme Hedefin</label>
+            <input type="text" id="bsGoal" value="${escapeHtml(l.goal || '')}" placeholder="Örn: İş toplantılarında akıcı B2+ konuşma ve yazma" />
+          </div>
+          <div class="field">
+            <label>İlgi Alanların (virgülle ayır)</label>
+            <input type="text" id="bsInterests" value="${escapeHtml((l.interests || []).join(', '))}" placeholder="Teknoloji, Finans, Sinema, Seyahat" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="primary" onclick="submitBootstrapModal(${inModal})">Profili Kaydet ve Başla</button>
+            ${!inModal ? `<button type="button" class="ghost" onclick="loadDemoBundle()">Demo İçerikle Dene</button>` : `<button type="button" class="ghost" onclick="closeAppModal()">Kapat</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // Bootstrap modalını açar ve kaydeder
+    function openBootstrapModal() {
+      const body = document.getElementById('appModalBody');
+      body.innerHTML = renderBootstrapFormHtml(getProfileState(), true);
+      document.getElementById('appModal').classList.add('open');
+    }
+    function closeAppModal() {
+      document.getElementById('appModal').classList.remove('open');
+    }
+    function submitBootstrapModal(inModal) {
+      const name = (document.getElementById('bsName')?.value || '').trim();
+      if (!name) {
+        showToast('Lütfen adını gir.', 'error');
+        return;
+      }
+      const levelVal = document.getElementById('bsLevel')?.value || 'B1+';
+      const hours = Number(document.getElementById('bsHours')?.value || 6);
+      const goal = (document.getElementById('bsGoal')?.value || '').trim() || 'B2+ İngilizce akıcılığı';
+      const interests = (document.getElementById('bsInterests')?.value || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+      const profile = getProfileState();
+      profile.learner = { name, weekly_hours: hours, goal, interests };
+      profile.level = { grammar: levelVal, reading: levelVal, listening: levelVal, writing: levelVal, speaking: levelVal, overall: levelVal };
+      if (!profile.current_day) profile.current_day = 0;
+      saveProfileState(profile);
+      if (getTodayState() === 'no_profile') {
+        setTodayState('need_lesson');
+      }
+      if (inModal) closeAppModal();
+      showToast(`Hoş geldin ${name}! Sabah promptun hazır.`, 'success');
+      renderAll();
+    }
+
+    // Leitner Flashcard yönetimi (Bölüm 7.2)
+    function getFlashcards() {
+      return safeJsonParse(localStorage.getItem(STORAGE_KEYS.FLASHCARDS), []);
+    }
+    function saveFlashcards(list) {
+      localStorage.setItem(STORAGE_KEYS.FLASHCARDS, JSON.stringify(list));
+    }
+    function addFlashcard() {
+      const front = (document.getElementById('fcFrontInput')?.value || '').trim();
+      const back = (document.getElementById('fcBackInput')?.value || '').trim();
+      if (!front || !back) {
+        showToast('Ön ve arka yüz metnini doldur.', 'error');
+        return;
+      }
+      const list = getFlashcards();
+      list.unshift({ id: `fc_${Date.now()}`, front, back, box: 1, nextReview: new Date().toISOString().slice(0, 10) });
+      saveFlashcards(list);
+      showToast('Flashcard eklendi', 'success');
+      renderInputAndPracticeTabs();
+    }
+    function reviewFlashcard(cardId, knewIt) {
+      const list = getFlashcards();
+      const card = list.find((c) => c.id === cardId);
+      if (card) {
+        card.box = knewIt ? Math.min(5, (card.box || 1) + 1) : 1;
+        const days = [1, 3, 7, 14, 30][card.box - 1] || 1;
+        const next = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+        card.nextReview = next;
+        saveFlashcards(list);
+      }
+      sessionRuntime.fcFlipped = false;
+      sessionRuntime.fcIndex++;
+      renderInputAndPracticeTabs();
+    }
+    function renderFlashcards() {
+      const list = getFlashcards();
+      if (!list.length) {
+        return `<p class="muted">Henüz flashcard yok. Aşağıdan yeni kalıp ekleyebilirsin.</p>`;
+      }
+      const idx = sessionRuntime.fcIndex % list.length;
+      const card = list[idx];
+      return `
+        <div class="flashcard-box" onclick="sessionRuntime.fcFlipped = !sessionRuntime.fcFlipped; renderInputAndPracticeTabs();">
+          <span class="pill accent" style="margin-bottom:8px;">Leitner Kutu ${card.box || 1} (${idx + 1}/${list.length})</span>
+          <div style="font-size:17px; font-weight:700;">${escapeHtml(sessionRuntime.fcFlipped ? card.back : card.front)}</div>
+          <div class="small muted" style="margin-top:8px;">${sessionRuntime.fcFlipped ? 'Anlam / Açıklama' : 'Çevirmek için dokun'}</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="danger" onclick="reviewFlashcard('${card.id}', false)">Tekrar Et (Kutu 1)</button>
+          <button type="button" class="success" onclick="reviewFlashcard('${card.id}', true)">Bildim (Sonraki Kutu)</button>
+        </div>
+      `;
+    }
+
+    // Pratik ve Yazma sekmelerini render eder (Bölüm 7.3 & 7.7)
+    function renderInputAndPracticeTabs() {
+      const practiceEl = document.getElementById('tab-practice');
+      const writingEl = document.getElementById('tab-writing');
+      const pHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.PRACTICE_HISTORY), []);
+
+      if (practiceEl) {
+        const histHtml = pHist.length ? pHist.map((h) => `
+          <div style="padding:8px 0; border-bottom:1px solid var(--card-border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${escapeHtml(h.focus_title)}</strong>
+              <div class="small muted">${escapeHtml(h.date)} • Dictogloss: ${escapeHtml(h.dictogloss_passed)} • Transform: ${escapeHtml(h.transformation_passed)}</div>
+            </div>
+            <span class="pill ${h.controlled_pct >= 80 ? 'success' : 'accent'}">%${h.controlled_pct}</span>
+          </div>
+        `).join('') : '<p class="muted">Henüz tamamlanmış pratik oturumu yok.</p>';
+
+        practiceEl.innerHTML = `
+          <div class="card">
+            <div class="card-kicker">LEITNER FLASHCARD KUTUSU</div>
+            <h2>Kalıp & Yapı Kartları</h2>
+            ${renderFlashcards()}
+            <div class="divider"></div>
+            <div class="grid-2">
+              <input type="text" id="fcFrontInput" placeholder="Ön yüz (İngilizce yapı)" />
+              <input type="text" id="fcBackInput" placeholder="Arka yüz (Türkçe kural/örnek)" />
+            </div>
+            <button type="button" class="primary block" style="margin-top:8px;" onclick="addFlashcard()">Kart Ekle</button>
+          </div>
+          <div class="card">
+            <div class="card-kicker">GEÇMİŞ GÜN PRATİKLERİ</div>
+            ${histHtml}
+          </div>
+        `;
+      }
+
+      if (writingEl) {
+        const wHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.WRITING_HISTORY), []);
+        const portfolio = getPortfolioData();
+        const bestIds = portfolio.best_writing_ids || [];
+        const draft = localStorage.getItem(STORAGE_KEYS.WRITING_DRAFTS) || '';
+        const draftWords = draft.trim().split(/\s+/).filter(Boolean).length;
+
+        const wListHtml = wHist.length ? wHist.map((w) => {
+          const isBest = bestIds.includes(w.id);
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--card-border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong>${escapeHtml(w.title)}</strong>
+                <button type="button" class="${isBest ? 'warning' : 'ghost'}" style="min-height:36px; padding:4px 10px; font-size:12px;" onclick="toggleBestWriting('${w.id}')">
+                  ${isBest ? '★ En İyi 3\'te' : '☆ Seç'}
+                </button>
+              </div>
+              <div class="small muted">${escapeHtml(w.date)} • ${w.word_count} kelime</div>
+              <p style="margin:6px 0 0; font-size:13.5px;">${escapeHtml(w.text)}</p>
+            </div>
+          `;
+        }).join('') : '<p class="muted">Henüz kaydedilmiş yazma teslimi yok.</p>';
+
+        writingEl.innerHTML = `
+          <div class="card">
+            <div class="card-kicker">SERBEST YAZMA & AUTOSAVE</div>
+            <textarea id="freeWritingArea" oninput="handleFreeWritingAutosave(this.value)" placeholder="Serbest pratik taslağın otomatik kaydedilir...">${escapeHtml(draft)}</textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <span class="pill accent" id="freeWritingWordBadge">${draftWords} kelime</span>
+              <button type="button" class="primary" onclick="saveFreeWritingToHistory()">Portfolyoya Kaydet</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-kicker">TÜM YAZMALAR & EN İYİ 3 SEÇİMİ</div>
+            ${wListHtml}
+          </div>
+        `;
+      }
+    }
+
+    // Yazma sekmesi yardımcıları
+    function handleFreeWritingAutosave(val) {
+      localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, val);
+      const badge = document.getElementById('freeWritingWordBadge');
+      if (badge) {
+        const count = val.trim().split(/\s+/).filter(Boolean).length;
+        badge.textContent = `${count} kelime`;
+      }
+    }
+    function saveFreeWritingToHistory() {
+      const text = (document.getElementById('freeWritingArea')?.value || '').trim();
+      if (!text) {
+        showToast('Kaydetmek için önce bir şeyler yaz.', 'error');
+        return;
+      }
+      const wHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.WRITING_HISTORY), []);
+      const words = text.split(/\s+/).filter(Boolean).length;
+      wHist.unshift({
+        id: `wh_${Date.now()}`,
+        date: new Date().toISOString().slice(0, 10),
+        title: `Serbest Yazma (${words} kelime)`,
+        text,
+        word_count: words,
+        structures: []
+      });
+      localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(wHist));
+      showToast('Yazma geçmişine eklendi!', 'success');
+      renderInputAndPracticeTabs();
+    }
+    function toggleBestWriting(id) {
+      const portfolio = getPortfolioData();
+      const set = new Set(portfolio.best_writing_ids || []);
+      if (set.has(id)) {
+        set.delete(id);
+      } else {
+        if (set.size >= 3) {
+          showToast('En fazla 3 yazıyı "En İyi 3" olarak seçebilirsin.', 'error');
+          return;
+        }
+        set.add(id);
+      }
+      portfolio.best_writing_ids = Array.from(set);
+      savePortfolioData(portfolio);
+      renderInputAndPracticeTabs();
+      renderPortfolioTab();
+    }
+
+    // Konuşma sekmesi ve reflection fonksiyonları (Bölüm 7.8 & 7.12)
+    function startSpeakingRoundTimer(minutes) {
+      if (sessionRuntime.speakingTimerId) clearInterval(sessionRuntime.speakingTimerId);
+      sessionRuntime.speakingSecondsLeft = minutes * 60;
+      const updateDisp = () => {
+        const el = document.getElementById('speakingTimerDisplay');
+        if (!el) return;
+        const m = Math.floor(sessionRuntime.speakingSecondsLeft / 60);
+        const s = sessionRuntime.speakingSecondsLeft % 60;
+        el.textContent = `Kalan Süre (${minutes} dk turu): ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+      updateDisp();
+      sessionRuntime.speakingTimerId = setInterval(() => {
+        sessionRuntime.speakingSecondsLeft--;
+        if (sessionRuntime.speakingSecondsLeft <= 0) {
+          clearInterval(sessionRuntime.speakingTimerId);
+          showToast(`${minutes} dakikalık konuşma turu tamamlandı!`, 'success');
+        }
+        updateDisp();
+      }, 1000);
+    }
+
+    function copySpeakingCardToClipboard() {
+      const lesson = getTodayLesson();
+      const sc = lesson?.speaking_card;
+      if (!sc) {
+        showToast('Aktif konuşma kartı bulunamadı.', 'error');
+        return;
+      }
+      const prompt = `Sen B2 Coach konuşma partnerisin. Konu: "${sc.topic}". Hedef yapılar: ${(sc.target_structures || []).join(', ')}. ${sc.llm_instructions || 'Sadece hedef yapılardaki hatalarımı nazikçe düzelt.'}`;
+      copyTextToClipboard(prompt, 'Konuşma koçu promptu kopyalandı!');
+    }
+
+    function setStarRating(rating) {
+      sessionRuntime.speakingRating = rating;
+      renderTodayScreen();
+      renderSpeakingTab();
+    }
+
+    function updateSummaryCharCounter() {
+      const val = document.getElementById('spkSummaryInput')?.value || '';
+      const el = document.getElementById('spkCharCount');
+      if (el) el.textContent = String(val.length);
+    }
+
+    function applyLowWeightMasteryCredit() {
+      const profile = getProfileState();
+      const keys = Object.keys(profile.modules || {});
+      const activeKey = keys.find((k) => profile.modules[k].status === 'active');
+      if (activeKey) {
+        const mod = profile.modules[activeKey];
+        mod.attempts = (mod.attempts || 0) + 1;
+        mod.last_attempt_at = new Date().toISOString();
+        saveProfileState(profile);
+      }
+    }
+
+    function handleSaveSpeakingReflection() {
+      const lesson = getTodayLesson();
+      const sc = lesson?.speaking_card || { id: 'sp_free', topic: 'Serbest Konuşma', target_structures: [] };
+      const summary = (document.getElementById('spkSummaryInput')?.value || '').trim();
+      const well = (document.getElementById('spkWellInput')?.value || '').trim();
+      const fix = (document.getElementById('spkFixInput')?.value || '').trim();
+      if (!summary) {
+        showToast('Kısa bir konuşma özeti yazmalısın.', 'error');
+        return;
+      }
+      const hist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.SPEAKING_HISTORY), []);
+      hist.unshift({
+        card_id: sc.id,
+        date: new Date().toISOString().slice(0, 10),
+        topic: sc.topic,
+        llm_session_summary: summary,
+        self_rating_1_5: sessionRuntime.speakingRating || 4,
+        structures_used: sc.target_structures || [],
+        what_went_well: well || 'Tamamlandı',
+        what_to_fix: fix || '-'
+      });
+      localStorage.setItem(STORAGE_KEYS.SPEAKING_HISTORY, JSON.stringify(hist.slice(0, 50)));
+      applyLowWeightMasteryCredit();
+      showToast('Konuşma reflection kaydedildi!', 'success');
+      renderSpeakingTab();
+    }
+
+    function renderSavedSpeakingReflections() {
+      const hist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.SPEAKING_HISTORY), []);
+      if (!hist.length) return '<p class="muted">Henüz kaydedilmiş konuşma reflection kaydı yok.</p>';
+      return hist.map((item) => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--card-border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(item.topic || item.card_id)}</strong>
+            <span class="pill warning">${item.self_rating_1_5 || 4} ★</span>
+          </div>
+          <div class="small muted">${escapeHtml(item.date)}</div>
+          <p style="margin:6px 0 4px; font-size:13.5px;">${escapeHtml(item.llm_session_summary)}</p>
+          <div class="small muted">+ ${escapeHtml(item.what_went_well)} | Δ ${escapeHtml(item.what_to_fix)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSpeakingTab() {
+      const el = document.getElementById('tab-speaking');
+      if (!el) return;
+      const lesson = getTodayLesson();
+      const sc = lesson?.speaking_card;
+
+      el.innerHTML = `
+        ${sc ? `
+          <div class="card highlight">
+            <div class="card-kicker">BUGÜNÜN KONUŞMA KARTI (MİKROFONSUZ)</div>
+            <h3>${escapeHtml(sc.topic)}</h3>
+            <p class="small muted">Hedef yapılar: ${(sc.target_structures || []).map(escapeHtml).join(', ')}</p>
+            <div class="btn-row">
+              ${(sc.time_boxes || [4, 3, 2]).map((m) => `<button type="button" class="ghost" onclick="startSpeakingRoundTimer(${m})">${m} dk</button>`).join('')}
+              <button type="button" class="primary" onclick="copySpeakingCardToClipboard()">Kartı Kopyala</button>
+            </div>
+            <div id="speakingTimerDisplay" class="small accent" style="margin-top:6px; font-weight:700;"></div>
+          </div>
+        ` : ''}
+        <div class="card">
+          <div class="card-kicker">GEÇMİŞ KONUŞMA REFLECTION KAYITLARI</div>
+          ${renderSavedSpeakingReflections()}
+        </div>
+      `;
+    }
+
+    // SRS Kuyruğu ve Hata Defteri sekmesi (Bölüm 7.9)
+    function renderSrsAndErrorLog() {
+      const el = document.getElementById('tab-srs');
+      if (!el) return;
+      const profile = getProfileState();
+      const srs = profile.srs_queue || [];
+      const errors = profile.error_log || [];
+
+      const srsHtml = srs.length ? srs.map((item) => `
+        <div style="padding:8px 0; border-bottom:1px solid var(--card-border); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>${escapeHtml(item.item_id)}</strong>
+            <div class="small muted">Modül: ${escapeHtml(item.module_id)} • Vade: ${escapeHtml(item.due_date)}</div>
+          </div>
+          <span class="pill accent">${item.interval_days} gün (rep ${item.reps})</span>
+        </div>
+      `).join('') : '<p class="muted">SRS kuyruğunda bekleyen madde yok.</p>';
+
+      const errHtml = errors.length ? errors.map((err, idx) => `
+        <div style="padding:10px 0; border-bottom:1px solid var(--card-border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pill ${err.resolved ? 'success' : 'danger'}">${escapeHtml(err.category || 'Hata')}</span>
+            <button type="button" class="ghost" style="min-height:34px; padding:4px 10px; font-size:12px;" onclick="toggleErrorResolved(${idx})">
+              ${err.resolved ? 'Çözüldü ✓' : 'Çözüldü İşaretle'}
+            </button>
+          </div>
+          <div style="margin-top:6px; font-size:13.5px;">
+            <span style="color:#fca5a5; text-decoration:line-through;">${escapeHtml(err.wrong)}</span> →
+            <strong style="color:#86efac;">${escapeHtml(err.correct)}</strong>
+          </div>
+          <div class="small muted" style="margin-top:4px;">Kural: ${escapeHtml(err.rule)}</div>
+          ${err.new_sentence ? `<div class="small" style="margin-top:3px; color:#7dd3fc;">Örnek: ${escapeHtml(err.new_sentence)}</div>` : ''}
+        </div>
+      `).join('') : '<p class="muted">Hata defterinde henüz kayıt yok.</p>';
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-kicker">ARALIKLI TEKRAR (SRS) KUYRUĞU</div>
+          ${srsHtml}
+        </div>
+        <div class="card">
+          <div class="card-kicker">KİŞİSEL HATA DEFTERİ (${errors.length})</div>
+          ${errHtml}
+        </div>
+      `;
+    }
+
+    function toggleErrorResolved(idx) {
+      const profile = getProfileState();
+      if (profile.error_log && profile.error_log[idx]) {
+        profile.error_log[idx].resolved = !profile.error_log[idx].resolved;
+        saveProfileState(profile);
+        renderSrsAndErrorLog();
+      }
+    }
+
+    // Mastery Gate bileşeni (Bölüm 7.4)
+    function renderMasteryGate(mod) {
+      const acc = mod.controlled_accuracy || 0;
+      const fp = mod.free_production_count || 0;
+      const isMastered = mod.status === 'mastered' || (acc >= 80 && fp >= 2);
+      return `
+        <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--bg); font-size:12px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span>Kontrollü Doğruluk: <strong>%${acc}</strong> (Hedef ≥ %80)</span>
+            <span>Serbest Üretim: <strong>${fp}/2</strong></span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, acc)}%; background:${isMastered ? 'var(--success)' : 'var(--accent)'};"></div></div>
+        </div>
+      `;
+    }
+
+    // Portfolyo sekmesi (Bölüm 7.11 — profile.modules[id].metadata kullanır)
+    function renderPortfolioTab() {
+      const el = document.getElementById('tab-portfolio');
+      if (!el) return;
+      const profile = getProfileState();
+      const portfolio = getPortfolioData();
+      const lv = profile.level || {};
+      const modules = profile.modules || {};
+      const modKeys = Object.keys(modules);
+
+      const modulesHtml = modKeys.length ? modKeys.map((id) => {
+        const mod = modules[id];
+        const meta = mod.metadata || { title: id, label: '', structures: [] };
+        return `
+          <div style="padding:10px 0; border-bottom:1px solid var(--card-border);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${escapeHtml(meta.title || id)}</strong>
+                <div class="small muted">${escapeHtml(meta.label || '')}</div>
+              </div>
+              <span class="pill ${mod.status === 'mastered' ? 'success' : 'accent'}">${mod.status === 'mastered' ? 'Ustalaşıldı' : 'Aktif'}</span>
+            </div>
+            ${renderMasteryGate(mod)}
+          </div>
+        `;
+      }).join('') : '<p class="muted">Henüz modül kaydı oluşmadı. İlk gün analizini uyguladığında burada görünecek.</p>';
+
+      const hm = portfolio.heatmap || Array(112).fill(0);
+      let colsHtml = '';
+      for (let w = 0; w < 16; w++) {
+        let cells = '';
+        for (let d = 0; d < 7; d++) {
+          const val = hm[w * 7 + d] || 0;
+          const cls = val >= 4 ? 'hm-l4' : val === 3 ? 'hm-l3' : val === 2 ? 'hm-l2' : val === 1 ? 'hm-l1' : '';
+          cells += `<div class="hm-cell ${cls}"></div>`;
+        }
+        colsHtml += `<div class="hm-col">${cells}</div>`;
+      }
+
+      const wHist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.WRITING_HISTORY), []);
+      const bestWritings = wHist.filter((w) => (portfolio.best_writing_ids || []).includes(w.id));
+
+      el.innerHTML = `
+        <div class="card highlight">
+          <div class="card-kicker">B2+ KARNE & GENEL DURUM</div>
+          <h2>${escapeHtml(profile.learner?.name || 'Öğrenci')} — Seviye: ${escapeHtml(lv.overall || 'B1+')}</h2>
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="stat-box"><div class="stat-val">${lv.grammar || '-'}</div><div class="stat-lbl">Gramer</div></div>
+            <div class="stat-box"><div class="stat-val">${lv.writing || '-'}</div><div class="stat-lbl">Yazma</div></div>
+            <div class="stat-box"><div class="stat-val">${lv.speaking || '-'}</div><div class="stat-lbl">Konuşma</div></div>
+          </div>
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="stat-box"><div class="stat-val">${profile.current_day || 0}</div><div class="stat-lbl">Toplam Gün</div></div>
+            <div class="stat-box"><div class="stat-val">${portfolio.historical_hours || 0}s</div><div class="stat-lbl">Çalışma Saati</div></div>
+            <div class="stat-box"><div class="stat-val">${profile.streak?.current || 0}</div><div class="stat-lbl">Gün Serisi</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">16 HAFTALIK AKTİVİTE ISI HARİTASI</div>
+          <div class="heatmap-grid">${colsHtml}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">YAPILAR & MASTERY GATE</div>
+          ${modulesHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">EN İYİ 3 YAZMA PORTFOLYOSU</div>
+          ${bestWritings.length ? bestWritings.map((bw) => `<div style="margin-bottom:8px;"><strong>${escapeHtml(bw.title)}</strong><p class="small muted" style="margin:2px 0 0;">${escapeHtml(bw.text)}</p></div>`).join('') : '<p class="muted">Yazma sekmesinden en iyi 3 metnini yıldızla seçebilirsin.</p>'}
+        </div>
+      `;
+    }
+
+    // Sync sekmesi: Sabah & Akşam LLM akışları + yedekleme (Bölüm 7.10)
+    function renderGemSyncJson() {
+      const el = document.getElementById('tab-sync');
+      if (!el) return;
+      el.innerHTML = `
+        <div class="card highlight">
+          <div class="card-kicker">SABAH AKIŞI (BUGÜNÜN DERSİNİ AL)</div>
+          <h3>1. Sabah Promptu → Gemini → today_lesson.json</h3>
+          <div class="btn-row">
+            <button type="button" class="primary" onclick="copyMorningPromptToClipboard()">Sabah Prompt'unu Kopyala</button>
+          </div>
+          <textarea id="syncMorningPaste" class="mono" style="margin-top:8px;" placeholder="Gemini'den gelen today_lesson.json çıktısını yapıştır..."></textarea>
+          <button type="button" class="success block" style="margin-top:8px;" onclick="const p = safeJsonParse(document.getElementById('syncMorningPaste').value, null); if(p) applyTodayLesson(p); else showToast('Geçersiz JSON','error');">Bugünün Dersini Uygula</button>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">AKŞAM AKIŞI (ANALİZ & YARININ YÖNLENDİRMESİ)</div>
+          <h3>2. Sonuç + Akşam Promptu → Gemini → Analiz JSON</h3>
+          <div class="btn-row">
+            <button type="button" class="primary" onclick="copyEveningPromptToClipboard()">Akşam Prompt + Sonuç Kopyala</button>
+            <button type="button" class="ghost" onclick="exportSessionResult()">session_result.json İndir</button>
+          </div>
+          <textarea id="syncEveningPaste" class="mono" style="margin-top:8px;" placeholder="Gemini'den gelen analiz JSON çıktısını yapıştır..."></textarea>
+          <button type="button" class="success block" style="margin-top:8px;" onclick="const p = safeJsonParse(document.getElementById('syncEveningPaste').value, null); if(p) applyGemAnalysis(p); else showToast('Geçersiz JSON','error');">Analizi Uygula</button>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">PROFİL, BENCHMARK & DEMO YÖNETİMİ</div>
+          <div class="btn-row">
+            <button type="button" class="ghost" onclick="downloadJsonFile('profile_state.json', getProfileState())">Profil İndir</button>
+            <button type="button" class="ghost" onclick="openBootstrapModal()">Profili Düzenle</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="warning" onclick="openBenchmarkModal()">Mini Benchmark</button>
+            <button type="button" class="ghost" onclick="loadDemoBundle()">Demo İçerikle Dene</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="danger" onclick="handleResetConfirmStep()">
+              ${sessionRuntime.resetConfirmArmed ? 'Emin misin? Tekrar Bas (Tüm Veriler Silinir)' : 'Demoyu / Verileri Sıfırla'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Mini Benchmark Modalı (Bölüm 5 & 7.13)
+    function openBenchmarkModal() {
+      const profile = getProfileState();
+      const packet = safeJsonParse(localStorage.getItem(STORAGE_KEYS.BENCHMARK_PACKET), null);
+      const bmPrompt = `Sen B2 Coach değerlendiricisisin. Öğrenci 4 haftalık döngüyü tamamladı. Aşağıdaki profile göre 5 çoktan seçmeli soru ve 1 yazma görevinden oluşan benchmark_packet.json üret. SADECE JSON döndür:\n{\n  "benchmark_questions": [ { "id": "bm1", "prompt": "...", "options": ["..."], "answer": "..." } ],\n  "benchmark_writing_prompt": "..."\n}\n\nProfil:\n${JSON.stringify(profile, null, 2)}`;
+
+      const body = document.getElementById('appModalBody');
+      body.innerHTML = `
+        <div class="card-kicker">4 HAFTALIK MİNİ BENCHMARK</div>
+        <h3>Seviye Kontrol Paketi</h3>
+        <p class="muted">Aşağıdaki promptu Gemini'ye yapıştır ve gelen benchmark JSON paketini içeri aktar.</p>
+        <pre class="code-box">${escapeHtml(bmPrompt)}</pre>
+        <button type="button" class="primary block" onclick="copyTextToClipboard(${JSON.stringify(bmPrompt)}, 'Benchmark promptu kopyalandı!')">Benchmark Promptunu Kopyala</button>
+        <div class="divider"></div>
+        <textarea id="bmPacketInput" class="mono" placeholder='{"benchmark_questions":[...],"benchmark_writing_prompt":"..."}'>${packet ? escapeHtml(JSON.stringify(packet, null, 2)) : ''}</textarea>
+        <div class="btn-row">
+          <button type="button" class="success" onclick="saveBenchmarkPacketFromModal()">Paketi Kaydet</button>
+          <button type="button" class="ghost" onclick="closeAppModal()">Kapat</button>
+        </div>
+        ${packet && Array.isArray(packet.benchmark_questions) ? `
+          <div class="divider"></div>
+          <h4>Yüklü Benchmark Soruları (${packet.benchmark_questions.length})</h4>
+          ${packet.benchmark_questions.map((q, i) => `<p class="small"><strong>${i + 1}.</strong> ${escapeHtml(q.prompt)}</p>`).join('')}
+        ` : ''}
+      `;
+      document.getElementById('appModal').classList.add('open');
+    }
+
+    function saveBenchmarkPacketFromModal() {
+      const parsed = safeJsonParse(document.getElementById('bmPacketInput')?.value || '', null);
+      if (!parsed || !Array.isArray(parsed.benchmark_questions)) {
+        showToast('Geçersiz benchmark_packet JSON formatı.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.BENCHMARK_PACKET, JSON.stringify(parsed));
+      showToast('Benchmark paketi kaydedildi!', 'success');
+      openBenchmarkModal();
+    }
+
+    // Demo paketi yükleme ve sıfırlama (Bölüm 6.7 & 7.15)
+    function loadDemoBundle() {
+      saveProfileState(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.profile)));
+      saveTodayLesson(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.today_lesson)));
+      savePortfolioData(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.portfolio)));
+      saveFlashcards(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.flashcards)));
+      localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(DEMO_BUNDLE_JSON.writing_history));
+      localStorage.setItem(STORAGE_KEYS.SPEAKING_HISTORY, JSON.stringify(DEMO_BUNDLE_JSON.speaking_history));
+      localStorage.setItem(STORAGE_KEYS.PRACTICE_HISTORY, JSON.stringify(DEMO_BUNDLE_JSON.practice_history));
+      localStorage.setItem(STORAGE_KEYS.DEMO_LOADED, 'true');
+      setTodayState('studying');
+      sessionRuntime.activeTodayStep = 'reading';
+      showToast('Demo içerik yüklendi! Bugün ekranında aktif ders hazır.', 'success');
+      switchTab('today');
+      renderAll();
+    }
+
+    function handleResetConfirmStep() {
+      if (!sessionRuntime.resetConfirmArmed) {
+        sessionRuntime.resetConfirmArmed = true;
+        showToast('Onaylamak için sıfırla butonuna tekrar bas.', 'error');
+        renderGemSyncJson();
+        setTimeout(() => {
+          sessionRuntime.resetConfirmArmed = false;
+          renderGemSyncJson();
+        }, 4500);
+        return;
+      }
+      resetToEmpty();
+    }
+
+    function resetToEmpty() {
+      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+      sessionRuntime.resetConfirmArmed = false;
+      sessionRuntime.writingText = '';
+      sessionRuntime.dailyWins = [];
+      showToast('Tüm yerel veriler temizlendi.', 'info');
+      switchTab('today');
+      renderAll();
+    }
+
+    // Üst bilgi rozetlerini günceller
+    function updateHeaderBadges() {
+      const profile = getProfileState();
+      const nameEl = document.getElementById('headerLearnerName');
+      const dayEl = document.getElementById('headerDayBadge');
+      const streakEl = document.getElementById('headerStreakBadge');
+      if (nameEl) nameEl.textContent = profile.learner?.name ? `${profile.learner.name} (${profile.level?.overall || 'B1+'})` : 'Günlük Döngü';
+      if (dayEl) dayEl.textContent = `Gün ${profile.current_day || 0}`;
+      if (streakEl) streakEl.textContent = `${profile.streak?.current || 0} gün seri`;
+    }
+
+    // Alt navigasyon sekme geçişi
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('#bottomNav button').forEach((b) => b.classList.remove('active'));
+      const panel = document.getElementById(`tab-${tabId}`);
+      const btn = document.querySelector(`#bottomNav button[data-tab="${tabId}"]`);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // Tüm ekranları günceller
+    function renderDashboard() {
+      renderTodayScreen();
+    }
+    function renderAll() {
+      updateHeaderBadges();
+      renderDashboard();
+      renderInputAndPracticeTabs();
+      renderSpeakingTab();
+      renderSrsAndErrorLog();
+      renderPortfolioTab();
+      renderGemSyncJson();
+    }
+
+    // Uygulama başlangıç bootstrap fonksiyonu (Bölüm 7.16)
+    function initApp() {
+      // Ertesi gün açılışta done -> need_lesson otomatik geçişi
+      const currentState = getTodayState();
+      const lesson = getTodayLesson();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (currentState === 'done' && lesson && lesson.date && lesson.date < todayIso) {
+        clearTodayLesson();
+        clearSessionResult();
+        setTodayState('need_lesson');
+      }
+
+      // Kayıtlı taslağı yükle
+      sessionRuntime.writingText = localStorage.getItem(STORAGE_KEYS.WRITING_DRAFTS) || '';
+
+      // Alt navigasyon dinleyicileri
+      document.querySelectorAll('#bottomNav button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+
+      renderAll();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
