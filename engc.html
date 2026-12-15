@@ -361,7 +361,7 @@
           error_profile: { modals_deduction: 'high', conditionals: 'medium' }
         },
         priority_error_areas: [
-          { id: 'err_modals', label: 'Modals of Deduction (must/might/can\'t have + V3)', current_accuracy: 65 },
+          { id: 'err_modals', label: "Modals of Deduction (must/might/can't have + V3)", current_accuracy: 65 },
           { id: 'err_cond3', label: 'Third Conditional (If + had V3, would have V3)', current_accuracy: 70 }
         ],
         modules: {
@@ -386,7 +386,7 @@
             metadata: {
               title: 'Modals of Deduction',
               label: 'Past Certainty & Possibility',
-              structures: ['must have + V3', 'might have + V3', 'can\'t have + V3']
+              structures: ['must have + V3', 'might have + V3', "can't have + V3"]
             }
           }
         },
@@ -412,8 +412,8 @@
         ],
         current_day: 3,
         tomorrow_direction: {
-          focus_1: 'Modals of Deduction — must/might/can\'t have + V3',
-          focus_2: 'Olumsuz kesin çıkarımda couldn\'t/can\'t have ayrımı',
+          focus_1: "Modals of Deduction — must/might/can't have + V3",
+          focus_2: "Olumsuz kesin çıkarımda couldn't/can't have ayrımı",
           rationale_tr: 'Dünkü alıştırmalarda %75 doğruluk yakaladın; mastery gate (%80) için bugünkü kanıt temelli çıkarım pratiği kritik.'
         },
         plateau_alerts: []
@@ -422,15 +422,15 @@
         schema_version: '1.0.0',
         date: new Date().toISOString().slice(0, 10),
         day_number: 3,
-        focus_title: 'Modals of Deduction — must/might/can\'t have',
+        focus_title: "Modals of Deduction — must/might/can't have",
         focus_summary_tr: 'Bugün kanıta dayalı geçmiş çıkarım yapılarını bağlam içinde fark edip kontrollü ve serbest üretimde kullanıyoruz.',
-        target_structures: ['must have + V3', 'might have + V3', 'can\'t have + V3'],
+        target_structures: ['must have + V3', 'might have + V3', "can't have + V3"],
         estimated_minutes: 45,
         reading_passage: {
           text: 'When the engineering team arrived on Monday morning, the trading dashboard was completely frozen. Looking at the logs, Selin realized that an automated script must have overloaded the database at 3:00 AM. "It can\'t have been a manual deployment," she explained during the stand-up, "because nobody had access credentials active over the weekend." However, the junior developer noted that a third-party webhook might have triggered the retry loop unexpectedly.',
           target_structure_highlights: [
             { phrase: 'must have overloaded', structure: 'must have + V3', explanation: 'Log kayıtlarındaki güçlü kanıta dayalı %95 kesin geçmiş çıkarım.' },
-            { phrase: 'can\'t have been', structure: 'can\'t have + V3', explanation: 'Hafta sonu yetki olmaması kanıtıyla geçmişte imkansızlık bildirir.' },
+            { phrase: "can't have been", structure: "can't have + V3", explanation: 'Hafta sonu yetki olmaması kanıtıyla geçmişte imkansızlık bildirir.' },
             { phrase: 'might have triggered', structure: 'might have + V3', explanation: 'Geçmişteki olası ama kesin olmayan bir nedeni ifade eder.' }
           ]
         },
@@ -456,7 +456,7 @@
             id: 'ce01',
             type: 'mcq',
             prompt: 'All the lights are off and the door is locked. They ___ left already.',
-            options: ['must have', 'can\'t have', 'must'],
+            options: ['must have', "can't have", 'must'],
             answer: 'must have',
             explanation: 'Işıkların kapalı ve kapının kilitli olması güçlü kanıttır: must have + V3.'
           },
@@ -464,8 +464,8 @@
             id: 'ce02',
             type: 'gap_fill',
             prompt: 'She ___ (not / see) your message yet, otherwise she would have replied.',
-            options: ['can\'t have seen', 'must have seen', 'might see'],
-            answer: 'can\'t have seen',
+            options: ["can't have seen", 'must have seen', 'might see'],
+            answer: "can't have seen",
             explanation: 'Henüz cevap vermemiş olması mesajı görmüş olamayacağını gösterir: can\'t have seen.'
           },
           {
@@ -480,7 +480,7 @@
             id: 'ce04',
             type: 'mcq',
             prompt: 'I am not sure why the client cancelled, they ___ found a cheaper vendor.',
-            options: ['might have', 'can\'t have', 'must'],
+            options: ['might have', "can't have", 'must'],
             answer: 'might have',
             explanation: '"I am not sure" belirsizlik bildirdiği için olasılık modalı "might have" uygundur.'
           },
@@ -488,14 +488,14 @@
             id: 'ce05',
             type: 'mcq',
             prompt: 'You ___ finished a 50-page audit in ten minutes! That is impossible.',
-            options: ['can\'t have', 'must have', 'might have'],
-            answer: 'can\'t have',
+            options: ["can't have", 'must have', 'might have'],
+            answer: "can't have",
             explanation: 'İmkansızlık vurgusu için geçmişte "can\'t have + V3" kullanılır.'
           }
         ],
         dictogloss_items: [
           { id: 'dg01', sentence: 'The automated script must have overloaded the server overnight.' },
-          { id: 'dg02', sentence: 'They can\'t have approved the budget without reviewing the risks.' }
+          { id: 'dg02', sentence: "They can't have approved the budget without reviewing the risks." }
         ],
         transformation_items: [
           {
@@ -505,8 +505,8 @@
           },
           {
             id: 'tr02',
-            source: 'It is impossible that they knew the password. (can\'t)',
-            expected: ['They can\'t have known the password.', 'They cannot have known the password.']
+            source: "It is impossible that they knew the password. (can't)",
+            expected: ["They can't have known the password.", 'They cannot have known the password.']
           }
         ],
         free_production: {
@@ -514,14 +514,14 @@
           writing_prompt: {
             id: 'wr03',
             title: 'Unexpected System Outage Post-Mortem',
-            prompt: 'Write a short workplace update explaining what probably happened during a sudden project delay or system outage. Use must have, might have, and can\'t have at least once each.',
+            prompt: "Write a short workplace update explaining what probably happened during a sudden project delay or system outage. Use must have, might have, and can't have at least once each.",
             min_words: 80
           }
         },
         speaking_card: {
           id: 'sp03',
           topic: 'Explaining a Sudden Mistake at Work',
-          target_structures: ['must have + V3', 'might have + V3', 'can\'t have + V3'],
+          target_structures: ['must have + V3', 'might have + V3', "can't have + V3"],
           time_boxes: [4, 3, 2],
           success_criteria: ['En az 3 geçmiş çıkarım yapısı kullan', 'Sebep-sonuç bağlaçları ekle'],
           llm_instructions: 'Act as a supportive B2 English coach. Listen to my explanation of a workplace incident and correct only my past modal deductions.'
@@ -545,7 +545,7 @@
       },
       flashcards: [
         { id: 'fc1', front: 'must have + V3', back: 'Güçlü kanıta dayalı geçmiş çıkarım (Kesin ...-mıştır)', box: 2, nextReview: '2026-12-14' },
-        { id: 'fc2', front: 'can\'t have + V3', back: 'Geçmişte imkansızlık çıkarımı (...-mış olamaz)', box: 1, nextReview: '2026-12-14' }
+        { id: 'fc2', front: "can't have + V3", back: 'Geçmişte imkansızlık çıkarımı (...-mış olamaz)', box: 1, nextReview: '2026-12-14' }
       ],
       writing_history: [
         {
@@ -566,7 +566,7 @@
           self_rating_1_5: 4,
           structures_used: ['must have + V3'],
           what_went_well: 'Akıcı giriş ve net zaman sıralaması',
-          what_to_fix: 'can\'t have yerine didn\'t must deme eğilimi'
+          what_to_fix: "can't have yerine didn't must deme eğilimi"
         }
       ],
       practice_history: [
@@ -583,6 +583,7 @@
       rdAnswers: {},
       rdRevealed: false,
       ceAnswers: {},
+      ceTextInputs: {},
       ceEvaluated: false,
       dgInputs: {},
       dgResults: {},
@@ -601,7 +602,8 @@
       easiestPart: 'Reading',
       fcIndex: 0,
       fcFlipped: false,
-      resetConfirmArmed: false
+      resetConfirmArmed: false,
+      fallbackTimers: {}
     };
 
     // JSON okuma ve yazma yardımcıları
@@ -702,46 +704,124 @@
       showToast(`${filename} indirildi`, 'success');
     }
 
-    // Sesli okuma yapar; yoksa veya hata verirse 5 sn metin fallback gösterir
-    function speakWithFallback(text, fallbackBoxId) {
-      const triggerFallback = () => {
-        const box = document.getElementById(fallbackBoxId);
-        if (!box) return;
-        box.innerHTML = `
-          <div class="fallback-banner">
-            <div class="small muted">Ses kullanılamıyor — 5 sn metin önizlemesi:</div>
-            <div style="font-weight:700; margin-top:4px;">${escapeHtml(text)}</div>
-            <div class="fallback-bar"><div class="fallback-bar-fill" id="${fallbackBoxId}_bar"></div></div>
-          </div>`;
-        const start = Date.now();
-        const duration = 5000;
-        const iv = setInterval(() => {
-          const elapsed = Date.now() - start;
-          const pct = Math.max(0, 100 - (elapsed / duration) * 100);
-          const bar = document.getElementById(`${fallbackBoxId}_bar`);
-          if (bar) bar.style.width = `${pct}%`;
-          if (elapsed >= duration) {
-            clearInterval(iv);
-            if (box) box.innerHTML = '<div class="small muted">5 sn süre doldu. Duyduğun/gördüğün cümleyi yaz.</div>';
+    // 5 sn görsel metin önizlemesi gösterir
+    function showTextFallbackBanner(text, fallbackBoxId, reasonText) {
+      const box = document.getElementById(fallbackBoxId);
+      if (!box) return;
+      if (sessionRuntime.fallbackTimers[fallbackBoxId]) {
+        clearInterval(sessionRuntime.fallbackTimers[fallbackBoxId]);
+      }
+      box.innerHTML = `
+        <div class="fallback-banner">
+          <div class="small muted">${escapeHtml(reasonText || '5 sn metin önizlemesi:')}</div>
+          <div style="font-weight:700; margin-top:4px;">${escapeHtml(text)}</div>
+          <div class="fallback-bar"><div class="fallback-bar-fill" id="${fallbackBoxId}_bar"></div></div>
+        </div>`;
+      const start = Date.now();
+      const duration = 5000;
+      sessionRuntime.fallbackTimers[fallbackBoxId] = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.max(0, 100 - (elapsed / duration) * 100);
+        const bar = document.getElementById(`${fallbackBoxId}_bar`);
+        if (bar) bar.style.width = `${pct}%`;
+        if (elapsed >= duration) {
+          clearInterval(sessionRuntime.fallbackTimers[fallbackBoxId]);
+          delete sessionRuntime.fallbackTimers[fallbackBoxId];
+          const currentBox = document.getElementById(fallbackBoxId);
+          if (currentBox) {
+            currentBox.innerHTML = '<div class="small muted" style="margin-top:6px;">5 sn süre doldu. Duyduğun/gördüğün cümleyi yaz.</div>';
           }
-        }, 100);
-      };
+        }
+      }, 100);
+    }
 
-      if ('speechSynthesis' in window && window.speechSynthesis) {
+    // Sesli okuma yapar; yoksa, başlamazsa veya hata verirse 5 sn metin fallback gösterir
+    function speakWithFallback(text, fallbackBoxId) {
+      if (!text) return;
+      const box = document.getElementById(fallbackBoxId);
+
+      if ('speechSynthesis' in window && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
         try {
           window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused && window.speechSynthesis.resume) {
+            window.speechSynthesis.resume();
+          }
+
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'en-US';
-          utter.rate = 0.94;
-          utter.onerror = () => triggerFallback();
+          utter.rate = 0.92;
+          utter.volume = 1.0;
+
+          // Uygun İngilizce sesi seç (varsa)
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-us'))
+            || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+          if (enVoice) utter.voice = enVoice;
+
+          // Mobil GC'nin utterance'ı erken silmesini önle
+          window._activeUtterance = utter;
+
+          let started = false;
+          const startWatchdog = setTimeout(() => {
+            if (!started) {
+              try { window.speechSynthesis.cancel(); } catch (err) {}
+              showTextFallbackBanner(text, fallbackBoxId, 'Cihazda TTS sesi başlamadı — 5 sn metin önizlemesi:');
+            }
+          }, 1500);
+
+          utter.onstart = () => {
+            started = true;
+            clearTimeout(startWatchdog);
+            if (box) {
+              box.innerHTML = '<div class="small" style="color:var(--accent); margin-top:6px; font-weight:600;">🔊 Sesli okunuyor...</div>';
+            }
+          };
+
+          utter.onend = () => {
+            clearTimeout(startWatchdog);
+            if (box && started) {
+              box.innerHTML = '<div class="small muted" style="margin-top:6px;">Okuma tamamlandı. Tekrar dinleyebilir veya 5 sn Metin butonunu kullanabilirsin.</div>';
+            }
+          };
+
+          utter.onerror = () => {
+            clearTimeout(startWatchdog);
+            showTextFallbackBanner(text, fallbackBoxId, 'Ses kullanılamıyor — 5 sn metin önizlemesi:');
+          };
+
           window.speechSynthesis.speak(utter);
-          showToast('Sesli okunuyor (duyulmazsa 5 sn Metin butonunu kullan)', 'info');
         } catch (e) {
-          triggerFallback();
+          showTextFallbackBanner(text, fallbackBoxId, 'Ses kullanılamıyor — 5 sn metin önizlemesi:');
         }
       } else {
-        triggerFallback();
+        showTextFallbackBanner(text, fallbackBoxId, 'Tarayıcı TTS desteklemiyor — 5 sn metin önizlemesi:');
       }
+    }
+
+    // Aşama 1 ve Aşama 4 için güvenli TTS / Fallback tetikleyicileri
+    function playReadingTts() {
+      const lesson = getTodayLesson();
+      const text = lesson?.reading_passage?.text || '';
+      speakWithFallback(text, 'readingFallbackBox');
+    }
+    function showReadingTextFallback() {
+      const lesson = getTodayLesson();
+      const text = lesson?.reading_passage?.text || '';
+      showTextFallbackBanner(text, 'readingFallbackBox', '5 sn metin önizlemesi:');
+    }
+    function playDictoglossTts(idx) {
+      const lesson = getTodayLesson();
+      const item = (lesson?.dictogloss_items || [])[idx];
+      if (!item) return;
+      const itemKey = item.id || `dg_${idx}`;
+      speakWithFallback(item.sentence || '', `dg_fb_${itemKey}`);
+    }
+    function showDictoglossTextFallback(idx) {
+      const lesson = getTodayLesson();
+      const item = (lesson?.dictogloss_items || [])[idx];
+      if (!item) return;
+      const itemKey = item.id || `dg_${idx}`;
+      showTextFallbackBanner(item.sentence || '', `dg_fb_${itemKey}`, '5 sn metin önizlemesi:');
     }
 
     // State ve veri erişim katmanı
@@ -932,7 +1012,7 @@ ${JSON.stringify(result, null, 2)}`;
 
     // Sabah ve akşam prompt kopyalama yardımcıları
     function copyMorningPromptToClipboard() {
-      copyTextToClipboard(generateMorningPrompt(), 'Sabah promptu kopyalandı! Gemini\'ye yapıştır.');
+      copyTextToClipboard(generateMorningPrompt(), "Sabah promptu kopyalandı! Gemini'ye yapıştır.");
     }
     function copyEveningPromptToClipboard() {
       copyTextToClipboard(generateEveningPrompt(), 'Akşam analizi promptu + sonuçlar kopyalandı!');
@@ -955,6 +1035,7 @@ ${JSON.stringify(result, null, 2)}`;
       sessionRuntime.rdAnswers = {};
       sessionRuntime.rdRevealed = false;
       sessionRuntime.ceAnswers = {};
+      sessionRuntime.ceTextInputs = {};
       sessionRuntime.ceEvaluated = false;
       sessionRuntime.dgInputs = {};
       sessionRuntime.dgResults = {};
@@ -1007,6 +1088,24 @@ ${JSON.stringify(result, null, 2)}`;
       return true;
     }
 
+    // Kural keşfi doğruluk istatistiğini hesaplar
+    function getRuleDiscoveryStats() {
+      const lesson = getTodayLesson();
+      const qs = lesson?.rule_discovery?.questions || [];
+      let correct = 0;
+      let answered = 0;
+      qs.forEach((q, qi) => {
+        const qKey = q.id || `rd_${qi}`;
+        const chosen = sessionRuntime.rdAnswers[qKey];
+        if (chosen !== undefined && chosen !== '') {
+          answered++;
+          if (chosen === q.answer) correct++;
+        }
+      });
+      const pct = qs.length ? Math.round((correct / qs.length) * 100) : 0;
+      return { correct, answered, total: qs.length, pct };
+    }
+
     // Anlık oturum istatistiklerini hesaplar
     function getSessionStats() {
       const lesson = getTodayLesson();
@@ -1015,24 +1114,31 @@ ${JSON.stringify(result, null, 2)}`;
       const ceList = lesson.controlled_exercises || [];
       let ceCorrect = 0;
       const failures = [];
-      ceList.forEach((item) => {
-        const chosen = sessionRuntime.ceAnswers[item.id];
-        if (chosen && chosen === item.answer) {
+      ceList.forEach((item, idx) => {
+        const exKey = item.id || `ce_${idx}`;
+        const hasOptions = Array.isArray(item.options) && item.options.length > 0;
+        const chosen = hasOptions
+          ? sessionRuntime.ceAnswers[exKey]
+          : (sessionRuntime.ceTextInputs[exKey] || '').trim();
+        const isRight = hasOptions
+          ? (chosen !== undefined && chosen === item.answer)
+          : (chosen.toLowerCase() === String(item.answer || '').trim().toLowerCase());
+        if (isRight) {
           ceCorrect++;
         } else if (sessionRuntime.ceEvaluated) {
-          failures.push({ exercise_id: item.id, chosen: chosen || '(boş)', correct: item.answer });
+          failures.push({ exercise_id: exKey, chosen: chosen || '(boş)', correct: item.answer });
         }
       });
       const cePct = ceList.length ? Math.round((ceCorrect / ceList.length) * 100) : 0;
 
       const dgList = lesson.dictogloss_items || [];
-      const dgPassed = dgList.filter((item) => sessionRuntime.dgResults[item.id]?.passed).length;
+      const dgPassed = dgList.filter((item, idx) => sessionRuntime.dgResults[item.id || `dg_${idx}`]?.passed).length;
 
       const trList = lesson.transformation_items || [];
-      const trCorrect = trList.filter((item) => sessionRuntime.trResults[item.id]?.passed).length;
+      const trCorrect = trList.filter((item, idx) => sessionRuntime.trResults[item.id || `tr_${idx}`]?.passed).length;
 
       const srsList = lesson.srs_review_items || [];
-      const srsCorrect = srsList.filter((item) => sessionRuntime.srsAnswers[item.id] === item.answer).length;
+      const srsCorrect = srsList.filter((item, idx) => sessionRuntime.srsAnswers[item.id || `srs_${idx}`] === item.answer).length;
 
       const words = (sessionRuntime.writingText || '').trim().split(/\s+/).filter(Boolean);
       const elapsedMin = Math.max(1, Math.round((Date.now() - sessionRuntime.startTimeMs) / 60000));
@@ -1123,7 +1229,7 @@ ${JSON.stringify(result, null, 2)}`;
       }
 
       setTodayState('need_feedback');
-      showToast('Çalışma tamamlandı! Şimdi sonuçları Gemini\'ye gönder.', 'success');
+      showToast("Çalışma tamamlandı! Şimdi sonuçları Gemini'ye gönder.", 'success');
       renderAll();
     }
 
@@ -1154,40 +1260,44 @@ ${JSON.stringify(result, null, 2)}`;
     }
 
     // Dictogloss cevabını kontrol eder
-    function handleCheckDictogloss(itemId) {
+    function handleCheckDictogloss(idx) {
       const lesson = getTodayLesson();
-      const item = (lesson?.dictogloss_items || []).find((x) => x.id === itemId);
-      const inputEl = document.getElementById(`dg_input_${itemId}`);
-      if (!item || !inputEl) return;
+      const item = (lesson?.dictogloss_items || [])[idx];
+      if (!item) return;
+      const itemKey = item.id || `dg_${idx}`;
+      const inputEl = document.getElementById(`dg_input_${itemKey}`);
+      if (!inputEl) return;
       const userNorm = inputEl.value.trim();
       if (!userNorm) {
         showToast('Önce duyduğun veya gördüğün cümleyi yaz.', 'error');
         return;
       }
-      sessionRuntime.dgInputs[itemId] = userNorm;
-      sessionRuntime.dgResults[itemId] = computeWordDiff(item.sentence, userNorm);
+      sessionRuntime.dgInputs[itemKey] = userNorm;
+      sessionRuntime.dgResults[itemKey] = computeWordDiff(item.sentence, userNorm);
       renderTodayScreen();
     }
 
-    // Transformation cevabını kontrol eder (Bölüm 7.1 kesilen yerin devamı)
-    function handleCheckTransformation(itemId) {
+    // Transformation cevabını kontrol eder
+    function handleCheckTransformation(idx) {
       const lesson = getTodayLesson();
-      const item = (lesson?.transformation_items || []).find((x) => x.id === itemId);
-      const inputEl = document.getElementById(`tr_input_${itemId}`);
-      if (!item || !inputEl) return;
+      const item = (lesson?.transformation_items || [])[idx];
+      if (!item) return;
+      const itemKey = item.id || `tr_${idx}`;
+      const inputEl = document.getElementById(`tr_input_${itemKey}`);
+      if (!inputEl) return;
       const userNorm = inputEl.value.trim();
       if (!userNorm) {
         showToast('Dönüştürülmüş cümleyi yazmalısın.', 'error');
         return;
       }
-      sessionRuntime.trInputs[itemId] = userNorm;
+      sessionRuntime.trInputs[itemKey] = userNorm;
       const candidates = Array.isArray(item.expected) && item.expected.length ? item.expected : [''];
       let bestDiff = computeWordDiff(candidates[0], userNorm);
       candidates.forEach((cand) => {
         const d = computeWordDiff(cand, userNorm);
         if (d.scorePct > bestDiff.scorePct) bestDiff = d;
       });
-      sessionRuntime.trResults[itemId] = { ...bestDiff, expectedText: candidates[0] };
+      sessionRuntime.trResults[itemKey] = { ...bestDiff, expectedText: candidates[0] };
       renderTodayScreen();
     }
 
@@ -1208,7 +1318,7 @@ ${JSON.stringify(result, null, 2)}`;
         const isBenchmarkDue = (profile.current_day > 0) && (weekNum % 4 === 0);
         const focusTitle = profile.tomorrow_direction?.focus_1 || 'İlk gün: Tanışma ve Seviye Kalibrasyonu';
         const focusSub = profile.tomorrow_direction?.focus_2 || '';
-        const rationale = profile.tomorrow_direction?.rationale_tr || 'Profil bilgilerine göre bugünün 45 dakikalık B2 Coach dersini Gemini\'den iste.';
+        const rationale = profile.tomorrow_direction?.rationale_tr || "Profil bilgilerine göre bugünün 45 dakikalık B2 Coach dersini Gemini'den iste.";
 
         container.innerHTML = `
           ${isBenchmarkDue ? `
@@ -1284,7 +1394,7 @@ ${JSON.stringify(result, null, 2)}`;
               ${winsHtml}
             </ul>
             <div class="btn-row">
-              <button type="button" class="ghost" onclick="setTodayState('studying'); renderTodayScreen();">Çalışmaya Dön</button>
+              <button type="button" class="ghost" onclick="returnToStudying()">Çalışmaya Dön</button>
             </div>
           </div>
 
@@ -1382,50 +1492,73 @@ ${JSON.stringify(result, null, 2)}`;
             <h3>${escapeHtml(lesson.focus_title)}</h3>
             <p class="muted">${escapeHtml(lesson.focus_summary_tr || '')}</p>
             <div class="btn-row" style="margin-bottom:10px;">
-              <button type="button" class="ghost" onclick="speakWithFallback(${JSON.stringify(lesson.reading_passage?.text || '')}, 'readingFallbackBox')">Metni Dinle (TTS)</button>
+              <button type="button" class="ghost" onclick="playReadingTts()">🔊 Metni Dinle (TTS)</button>
+              <button type="button" class="ghost" onclick="showReadingTextFallback()">👁 5 sn Metin</button>
             </div>
             <div id="readingFallbackBox"></div>
             <div class="reading-text">${passageHtml}</div>
             ${sessionRuntime.highlightNote ? `<div class="fallback-banner" style="margin-top:10px;">${sessionRuntime.highlightNote}</div>` : '<p class="small muted" style="margin-top:8px;">Vurgulu yapılara dokunarak Türkçe açıklamasını gör.</p>'}
             <div class="btn-row">
-              <button type="button" class="primary" onclick="sessionRuntime.readingDone = true; setTodayStep('rule');">Okudum → Kural Keşfine Geç</button>
+              <button type="button" class="primary" onclick="completeReadingAndAdvance()">Okudum → Kural Keşfine Geç</button>
             </div>
           </div>
         `;
       } else if (step === 'rule') {
         const qs = lesson.rule_discovery?.questions || [];
-        const qHtml = qs.map((q, qi) => `
-          <div style="margin-bottom:12px;">
-            <div style="font-weight:600;">${qi + 1}. ${escapeHtml(q.prompt)}</div>
-            <div class="option-list">
-              ${(q.options || []).map((opt) => {
-                const chosen = sessionRuntime.rdAnswers[q.id];
-                let cls = 'option-btn';
-                if (chosen === opt) cls += ' selected';
-                if (sessionRuntime.rdRevealed) {
-                  if (opt === q.answer) cls += ' correct';
-                  else if (chosen === opt) cls += ' wrong';
-                }
-                return `<button type="button" class="${cls}" onclick="selectRdOption('${q.id}', ${JSON.stringify(opt)})">${escapeHtml(opt)}</button>`;
-              }).join('')}
+        const rdStats = getRuleDiscoveryStats();
+        const qHtml = qs.map((q, qi) => {
+          const qKey = q.id || `rd_${qi}`;
+          const chosen = sessionRuntime.rdAnswers[qKey];
+          const isCorrect = chosen !== undefined && chosen === q.answer;
+          return `
+            <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--card-border);">
+              <div style="font-weight:600;">${qi + 1}. ${escapeHtml(q.prompt)}</div>
+              <div class="option-list">
+                ${(q.options || []).map((opt, oi) => {
+                  let cls = 'option-btn';
+                  let prefix = '';
+                  if (chosen === opt) cls += ' selected';
+                  if (sessionRuntime.rdRevealed) {
+                    if (opt === q.answer) {
+                      cls += ' correct';
+                      prefix = '✓ ';
+                    } else if (chosen === opt) {
+                      cls += ' wrong';
+                      prefix = '✗ ';
+                    }
+                  }
+                  return `<button type="button" class="${cls}" onclick="selectRdOption(${qi}, ${oi})">${prefix}${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+              ${sessionRuntime.rdRevealed ? `
+                <div class="small" style="margin-top:6px; color:${isCorrect ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+                  ${isCorrect ? '✓ Doğru cevap!' : `✗ Yanlış. Doğru cevap: ${escapeHtml(q.answer)}`}
+                </div>
+              ` : ''}
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         bodyHtml = `
           <div class="card">
             <div class="card-kicker">AŞAMA 2 — RULE DISCOVERY</div>
             <h3>Yapıyı Kendin Keşfet</h3>
+            ${sessionRuntime.rdRevealed && qs.length ? `
+              <div class="pill ${rdStats.pct >= 80 ? 'success' : 'warning'}" style="margin-bottom:10px;">
+                Doğruluk: ${rdStats.correct}/${rdStats.total} (%${rdStats.pct})
+              </div>
+            ` : ''}
             ${qHtml || '<p class="muted">Bu derste keşif sorusu yok.</p>'}
             <div class="btn-row">
-              <button type="button" class="primary" onclick="sessionRuntime.rdRevealed = true; renderTodayScreen();">Kural Kartını Aç</button>
+              <button type="button" class="primary" onclick="checkRuleDiscoveryAnswers()">Cevapları Kontrol Et ve Kural Kartını Aç</button>
+              ${sessionRuntime.rdRevealed ? `<button type="button" class="ghost" onclick="resetRuleDiscoveryAnswers()">Tekrar Dene</button>` : ''}
             </div>
             ${sessionRuntime.rdRevealed ? `
               <div class="card success-card" style="margin-top:12px; margin-bottom:0;">
                 <div class="card-kicker">KURAL KARTI</div>
                 <p style="margin:0;">${escapeHtml(lesson.rule_discovery?.rule_card || '')}</p>
                 <div class="btn-row">
-                  <button type="button" class="success" onclick="setTodayStep('controlled')">Kontrollü Alıştırmalara Geç</button>
+                  <button type="button" class="success" onclick="setTodayStep('controlled')">Kontrollü Alıştırmalara Geç →</button>
                 </div>
               </div>
             ` : ''}
@@ -1434,27 +1567,56 @@ ${JSON.stringify(result, null, 2)}`;
       } else if (step === 'controlled') {
         const list = lesson.controlled_exercises || [];
         const stats = getSessionStats();
-        const exHtml = list.map((ex, idx) => `
-          <div style="padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--card-border);">
-            <div style="display:flex; justify-content:space-between; gap:6px;">
-              <strong>${idx + 1}. ${escapeHtml(ex.prompt)}</strong>
-              <span class="pill">${escapeHtml(ex.type || 'mcq')}</span>
+        const exHtml = list.map((ex, idx) => {
+          const exKey = ex.id || `ce_${idx}`;
+          const hasOptions = Array.isArray(ex.options) && ex.options.length > 0;
+          const chosen = hasOptions
+            ? sessionRuntime.ceAnswers[exKey]
+            : (sessionRuntime.ceTextInputs[exKey] || '').trim();
+          const isRight = hasOptions
+            ? (chosen !== undefined && chosen === ex.answer)
+            : (chosen.toLowerCase() === String(ex.answer || '').trim().toLowerCase());
+
+          return `
+            <div style="padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--card-border);">
+              <div style="display:flex; justify-content:space-between; gap:6px;">
+                <strong>${idx + 1}. ${escapeHtml(ex.prompt)}</strong>
+                <span class="pill">${escapeHtml(ex.type || 'mcq')}</span>
+              </div>
+              ${hasOptions ? `
+                <div class="option-list">
+                  ${ex.options.map((opt, oi) => {
+                    let cls = 'option-btn';
+                    let prefix = '';
+                    if (chosen === opt) cls += ' selected';
+                    if (sessionRuntime.ceEvaluated) {
+                      if (opt === ex.answer) {
+                        cls += ' correct';
+                        prefix = '✓ ';
+                      } else if (chosen === opt) {
+                        cls += ' wrong';
+                        prefix = '✗ ';
+                      }
+                    }
+                    return `<button type="button" class="${cls}" onclick="selectCeOption(${idx}, ${oi})">${prefix}${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+              ` : `
+                <div style="margin-top:8px;">
+                  <input type="text" value="${escapeHtml(sessionRuntime.ceTextInputs[exKey] || '')}"
+                    oninput="handleCeTextInput(${idx}, this.value)"
+                    placeholder="Cevabını buraya yaz..." />
+                </div>
+              `}
+              ${sessionRuntime.ceEvaluated ? `
+                <div class="small" style="margin-top:6px; color:${isRight ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+                  ${isRight ? '✓ Doğru!' : `✗ Yanlış. Doğru cevap: ${escapeHtml(ex.answer)}`}
+                </div>
+                ${ex.explanation ? `<div class="small muted" style="margin-top:3px;">${escapeHtml(ex.explanation)}</div>` : ''}
+              ` : ''}
             </div>
-            <div class="option-list">
-              ${(ex.options || []).map((opt) => {
-                const chosen = sessionRuntime.ceAnswers[ex.id];
-                let cls = 'option-btn';
-                if (chosen === opt) cls += ' selected';
-                if (sessionRuntime.ceEvaluated) {
-                  if (opt === ex.answer) cls += ' correct';
-                  else if (chosen === opt) cls += ' wrong';
-                }
-                return `<button type="button" class="${cls}" onclick="selectCeOption('${ex.id}', ${JSON.stringify(opt)})">${escapeHtml(opt)}</button>`;
-              }).join('')}
-            </div>
-            ${sessionRuntime.ceEvaluated ? `<div class="small muted" style="margin-top:6px;">${escapeHtml(ex.explanation || '')}</div>` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         bodyHtml = `
           <div class="card">
@@ -1470,17 +1632,19 @@ ${JSON.stringify(result, null, 2)}`;
       } else if (step === 'dictogloss') {
         const items = lesson.dictogloss_items || [];
         const dgHtml = items.length ? items.map((it, idx) => {
-          const res = sessionRuntime.dgResults[it.id];
+          const itemKey = it.id || `dg_${idx}`;
+          const res = sessionRuntime.dgResults[itemKey];
           return `
             <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--card-border);">
               <div style="font-weight:700; margin-bottom:6px;">Cümle ${idx + 1}</div>
               <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
-                <button type="button" class="ghost" onclick="speakWithFallback(${JSON.stringify(it.sentence)}, 'dg_fb_${it.id}')">Dinle (TTS / 5 sn Fallback)</button>
+                <button type="button" class="ghost" onclick="playDictoglossTts(${idx})">🔊 Dinle (TTS)</button>
+                <button type="button" class="ghost" onclick="showDictoglossTextFallback(${idx})">👁 5 sn Metin</button>
               </div>
-              <div id="dg_fb_${it.id}"></div>
-              <input type="text" id="dg_input_${it.id}" value="${escapeHtml(sessionRuntime.dgInputs[it.id] || '')}" placeholder="Duyduğun cümleyi buraya yaz..." />
+              <div id="dg_fb_${escapeHtml(itemKey)}"></div>
+              <input type="text" id="dg_input_${escapeHtml(itemKey)}" value="${escapeHtml(sessionRuntime.dgInputs[itemKey] || '')}" placeholder="Duyduğun cümleyi buraya yaz..." />
               <div class="btn-row">
-                <button type="button" class="primary" onclick="handleCheckDictogloss('${it.id}')">Karşılaştır</button>
+                <button type="button" class="primary" onclick="handleCheckDictogloss(${idx})">Karşılaştır</button>
               </div>
               ${res ? `
                 <div style="margin-top:8px;">
@@ -1503,14 +1667,15 @@ ${JSON.stringify(result, null, 2)}`;
       } else if (step === 'transform') {
         const items = lesson.transformation_items || [];
         const trHtml = items.length ? items.map((it, idx) => {
-          const res = sessionRuntime.trResults[it.id];
+          const itemKey = it.id || `tr_${idx}`;
+          const res = sessionRuntime.trResults[itemKey];
           return `
             <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--card-border);">
               <div class="small muted">Kaynak ${idx + 1}:</div>
               <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(it.source)}</div>
-              <input type="text" id="tr_input_${it.id}" value="${escapeHtml(sessionRuntime.trInputs[it.id] || '')}" placeholder="Hedef yapıyla yeniden yaz..." />
+              <input type="text" id="tr_input_${escapeHtml(itemKey)}" value="${escapeHtml(sessionRuntime.trInputs[itemKey] || '')}" placeholder="Hedef yapıyla yeniden yaz..." />
               <div class="btn-row">
-                <button type="button" class="primary" onclick="handleCheckTransformation('${it.id}')">Kontrol Et</button>
+                <button type="button" class="primary" onclick="handleCheckTransformation(${idx})">Kontrol Et</button>
               </div>
               ${res ? `
                 <div style="margin-top:8px;">
@@ -1587,30 +1752,39 @@ ${JSON.stringify(result, null, 2)}`;
         `;
       } else if (step === 'srs') {
         const srsList = lesson.srs_review_items || [];
-        const srsHtml = srsList.length ? srsList.map((item, i) => `
-          <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--card-border);">
-            <div style="font-weight:600;">${i + 1}. ${escapeHtml(item.prompt)}</div>
-            <div class="option-list">
-              ${(item.options || []).map((opt) => {
-                const chosen = sessionRuntime.srsAnswers[item.id];
-                let cls = 'option-btn';
-                if (chosen === opt) cls += ' selected';
-                if (sessionRuntime.srsEvaluated) {
-                  if (opt === item.answer) cls += ' correct';
-                  else if (chosen === opt) cls += ' wrong';
-                }
-                return `<button type="button" class="${cls}" onclick="sessionRuntime.srsAnswers['${item.id}'] = ${JSON.stringify(opt)}; renderTodayScreen();">${escapeHtml(opt)}</button>`;
-              }).join('')}
+        const srsHtml = srsList.length ? srsList.map((item, i) => {
+          const srsKey = item.id || `srs_${i}`;
+          const chosen = sessionRuntime.srsAnswers[srsKey];
+          return `
+            <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--card-border);">
+              <div style="font-weight:600;">${i + 1}. ${escapeHtml(item.prompt)}</div>
+              <div class="option-list">
+                ${(item.options || []).map((opt, oi) => {
+                  let cls = 'option-btn';
+                  let prefix = '';
+                  if (chosen === opt) cls += ' selected';
+                  if (sessionRuntime.srsEvaluated) {
+                    if (opt === item.answer) {
+                      cls += ' correct';
+                      prefix = '✓ ';
+                    } else if (chosen === opt) {
+                      cls += ' wrong';
+                      prefix = '✗ ';
+                    }
+                  }
+                  return `<button type="button" class="${cls}" onclick="selectSrsOption(${i}, ${oi})">${prefix}${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+              ${sessionRuntime.srsEvaluated ? `<div class="small muted" style="margin-top:6px;">${escapeHtml(item.explanation || '')}</div>` : ''}
             </div>
-            ${sessionRuntime.srsEvaluated ? `<div class="small muted" style="margin-top:6px;">${escapeHtml(item.explanation || '')}</div>` : ''}
-          </div>
-        `).join('') : '<p class="muted">Bugün için vadesi gelmiş SRS tekrarı yok.</p>';
+          `;
+        }).join('') : '<p class="muted">Bugün için vadesi gelmiş SRS tekrarı yok.</p>';
 
         bodyHtml = `
           <div class="card">
             <div class="card-kicker">AŞAMA 7 — SRS TEKRARI</div>
             ${srsHtml}
-            ${srsList.length ? `<button type="button" class="primary block" onclick="sessionRuntime.srsEvaluated = true; renderTodayScreen();">SRS Cevaplarını Değerlendir</button>` : ''}
+            ${srsList.length ? `<button type="button" class="primary block" onclick="evaluateSrsReview()">SRS Cevaplarını Değerlendir</button>` : ''}
           </div>
         `;
       }
@@ -1647,6 +1821,14 @@ ${JSON.stringify(result, null, 2)}`;
       sessionRuntime.activeTodayStep = stepId;
       renderTodayScreen();
     }
+    function completeReadingAndAdvance() {
+      sessionRuntime.readingDone = true;
+      setTodayStep('rule');
+    }
+    function returnToStudying() {
+      setTodayState('studying');
+      renderTodayScreen();
+    }
     function selectReadingHighlight(idx) {
       const lesson = getTodayLesson();
       const hl = lesson?.reading_passage?.target_structure_highlights?.[idx];
@@ -1654,17 +1836,71 @@ ${JSON.stringify(result, null, 2)}`;
       sessionRuntime.highlightNote = `<strong>${escapeHtml(hl.phrase)}</strong> (${escapeHtml(hl.structure)}): ${escapeHtml(hl.explanation)}`;
       renderTodayScreen();
     }
-    function selectRdOption(qId, opt) {
-      sessionRuntime.rdAnswers[qId] = opt;
+    // Kural keşfi seçenek tıklama ve doğruluk kontrolü
+    function selectRdOption(qIdx, optIdx) {
+      const lesson = getTodayLesson();
+      const q = (lesson?.rule_discovery?.questions || [])[qIdx];
+      if (!q || !Array.isArray(q.options)) return;
+      const opt = q.options[optIdx];
+      if (opt === undefined) return;
+      const qKey = q.id || `rd_${qIdx}`;
+      sessionRuntime.rdAnswers[qKey] = opt;
       renderTodayScreen();
     }
-    function selectCeOption(exId, opt) {
-      sessionRuntime.ceAnswers[exId] = opt;
+    function checkRuleDiscoveryAnswers() {
+      const stats = getRuleDiscoveryStats();
+      if (stats.total > 0 && stats.answered === 0) {
+        showToast('Önce keşif sorularından en az bir seçenek işaretle.', 'error');
+        return;
+      }
+      sessionRuntime.rdRevealed = true;
+      showToast(`Kural keşfi kontrol edildi: ${stats.correct}/${stats.total} doğru!`, stats.pct >= 80 ? 'success' : 'info');
       renderTodayScreen();
+    }
+    function resetRuleDiscoveryAnswers() {
+      sessionRuntime.rdAnswers = {};
+      sessionRuntime.rdRevealed = false;
+      renderTodayScreen();
+    }
+    // Kontrollü alıştırma seçenek ve metin tıklama
+    function selectCeOption(exIdx, optIdx) {
+      const lesson = getTodayLesson();
+      const ex = (lesson?.controlled_exercises || [])[exIdx];
+      if (!ex || !Array.isArray(ex.options)) return;
+      const opt = ex.options[optIdx];
+      if (opt === undefined) return;
+      const exKey = ex.id || `ce_${exIdx}`;
+      sessionRuntime.ceAnswers[exKey] = opt;
+      renderTodayScreen();
+    }
+    function handleCeTextInput(exIdx, val) {
+      const lesson = getTodayLesson();
+      const ex = (lesson?.controlled_exercises || [])[exIdx];
+      if (!ex) return;
+      const exKey = ex.id || `ce_${exIdx}`;
+      sessionRuntime.ceTextInputs[exKey] = val;
     }
     function evaluateControlledExercises() {
       sessionRuntime.ceEvaluated = true;
-      showToast('Kontrollü alıştırmalar puanlandı!', 'success');
+      const stats = getSessionStats();
+      showToast(`Kontrollü alıştırmalar puanlandı: ${stats.ceCorrect}/${stats.ceTotal} (%${stats.cePct})`, 'success');
+      renderTodayScreen();
+    }
+    // SRS seçenek tıklama ve değerlendirme
+    function selectSrsOption(itemIdx, optIdx) {
+      const lesson = getTodayLesson();
+      const item = (lesson?.srs_review_items || [])[itemIdx];
+      if (!item || !Array.isArray(item.options)) return;
+      const opt = item.options[optIdx];
+      if (opt === undefined) return;
+      const srsKey = item.id || `srs_${itemIdx}`;
+      sessionRuntime.srsAnswers[srsKey] = opt;
+      renderTodayScreen();
+    }
+    function evaluateSrsReview() {
+      sessionRuntime.srsEvaluated = true;
+      const stats = getSessionStats();
+      showToast(`SRS tekrarı puanlandı: ${stats.srsCorrect}/${stats.srsTotal}`, 'success');
       renderTodayScreen();
     }
     function handleTodayWritingInput(val) {
@@ -1796,7 +2032,7 @@ ${JSON.stringify(result, null, 2)}`;
       renderAll();
     }
 
-    // Leitner Flashcard yönetimi (Bölüm 7.2)
+    // Leitner Flashcard yönetimi
     function getFlashcards() {
       return safeJsonParse(localStorage.getItem(STORAGE_KEYS.FLASHCARDS), []);
     }
@@ -1814,6 +2050,10 @@ ${JSON.stringify(result, null, 2)}`;
       list.unshift({ id: `fc_${Date.now()}`, front, back, box: 1, nextReview: new Date().toISOString().slice(0, 10) });
       saveFlashcards(list);
       showToast('Flashcard eklendi', 'success');
+      renderInputAndPracticeTabs();
+    }
+    function flipActiveFlashcard() {
+      sessionRuntime.fcFlipped = !sessionRuntime.fcFlipped;
       renderInputAndPracticeTabs();
     }
     function reviewFlashcard(cardId, knewIt) {
@@ -1838,19 +2078,19 @@ ${JSON.stringify(result, null, 2)}`;
       const idx = sessionRuntime.fcIndex % list.length;
       const card = list[idx];
       return `
-        <div class="flashcard-box" onclick="sessionRuntime.fcFlipped = !sessionRuntime.fcFlipped; renderInputAndPracticeTabs();">
+        <div class="flashcard-box" onclick="flipActiveFlashcard()">
           <span class="pill accent" style="margin-bottom:8px;">Leitner Kutu ${card.box || 1} (${idx + 1}/${list.length})</span>
           <div style="font-size:17px; font-weight:700;">${escapeHtml(sessionRuntime.fcFlipped ? card.back : card.front)}</div>
           <div class="small muted" style="margin-top:8px;">${sessionRuntime.fcFlipped ? 'Anlam / Açıklama' : 'Çevirmek için dokun'}</div>
         </div>
         <div class="btn-row">
-          <button type="button" class="danger" onclick="reviewFlashcard('${card.id}', false)">Tekrar Et (Kutu 1)</button>
-          <button type="button" class="success" onclick="reviewFlashcard('${card.id}', true)">Bildim (Sonraki Kutu)</button>
+          <button type="button" class="danger" onclick="reviewFlashcard('${escapeHtml(card.id)}', false)">Tekrar Et (Kutu 1)</button>
+          <button type="button" class="success" onclick="reviewFlashcard('${escapeHtml(card.id)}', true)">Bildim (Sonraki Kutu)</button>
         </div>
       `;
     }
 
-    // Pratik ve Yazma sekmelerini render eder (Bölüm 7.3 & 7.7)
+    // Pratik ve Yazma sekmelerini render eder
     function renderInputAndPracticeTabs() {
       const practiceEl = document.getElementById('tab-practice');
       const writingEl = document.getElementById('tab-writing');
@@ -1899,8 +2139,8 @@ ${JSON.stringify(result, null, 2)}`;
             <div style="padding:10px 0; border-bottom:1px solid var(--card-border);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <strong>${escapeHtml(w.title)}</strong>
-                <button type="button" class="${isBest ? 'warning' : 'ghost'}" style="min-height:36px; padding:4px 10px; font-size:12px;" onclick="toggleBestWriting('${w.id}')">
-                  ${isBest ? '★ En İyi 3\'te' : '☆ Seç'}
+                <button type="button" class="${isBest ? 'warning' : 'ghost'}" style="min-height:36px; padding:4px 10px; font-size:12px;" onclick="toggleBestWriting('${escapeHtml(w.id)}')">
+                  ${isBest ? "★ En İyi 3'te" : '☆ Seç'}
                 </button>
               </div>
               <div class="small muted">${escapeHtml(w.date)} • ${w.word_count} kelime</div>
@@ -1973,7 +2213,7 @@ ${JSON.stringify(result, null, 2)}`;
       renderPortfolioTab();
     }
 
-    // Konuşma sekmesi ve reflection fonksiyonları (Bölüm 7.8 & 7.12)
+    // Konuşma sekmesi ve reflection fonksiyonları
     function startSpeakingRoundTimer(minutes) {
       if (sessionRuntime.speakingTimerId) clearInterval(sessionRuntime.speakingTimerId);
       sessionRuntime.speakingSecondsLeft = minutes * 60;
@@ -2099,7 +2339,7 @@ ${JSON.stringify(result, null, 2)}`;
       `;
     }
 
-    // SRS Kuyruğu ve Hata Defteri sekmesi (Bölüm 7.9)
+    // SRS Kuyruğu ve Hata Defteri sekmesi
     function renderSrsAndErrorLog() {
       const el = document.getElementById('tab-srs');
       if (!el) return;
@@ -2155,7 +2395,7 @@ ${JSON.stringify(result, null, 2)}`;
       }
     }
 
-    // Mastery Gate bileşeni (Bölüm 7.4)
+    // Mastery Gate bileşeni
     function renderMasteryGate(mod) {
       const acc = mod.controlled_accuracy || 0;
       const fp = mod.free_production_count || 0;
@@ -2171,7 +2411,7 @@ ${JSON.stringify(result, null, 2)}`;
       `;
     }
 
-    // Portfolyo sekmesi (Bölüm 7.11 — profile.modules[id].metadata kullanır)
+    // Portfolyo sekmesi
     function renderPortfolioTab() {
       const el = document.getElementById('tab-portfolio');
       if (!el) return;
@@ -2246,7 +2486,22 @@ ${JSON.stringify(result, null, 2)}`;
       `;
     }
 
-    // Sync sekmesi: Sabah & Akşam LLM akışları + yedekleme (Bölüm 7.10)
+    // Sync sekmesi yardımcı fonksiyonları
+    function applySyncMorningLesson() {
+      const p = safeJsonParse(document.getElementById('syncMorningPaste')?.value || '', null);
+      if (p) applyTodayLesson(p);
+      else showToast('Geçersiz JSON', 'error');
+    }
+    function applySyncEveningAnalysis() {
+      const p = safeJsonParse(document.getElementById('syncEveningPaste')?.value || '', null);
+      if (p) applyGemAnalysis(p);
+      else showToast('Geçersiz JSON', 'error');
+    }
+    function downloadCurrentProfile() {
+      downloadJsonFile('profile_state.json', getProfileState());
+    }
+
+    // Sync sekmesi: Sabah & Akşam LLM akışları + yedekleme
     function renderGemSyncJson() {
       const el = document.getElementById('tab-sync');
       if (!el) return;
@@ -2258,7 +2513,7 @@ ${JSON.stringify(result, null, 2)}`;
             <button type="button" class="primary" onclick="copyMorningPromptToClipboard()">Sabah Prompt'unu Kopyala</button>
           </div>
           <textarea id="syncMorningPaste" class="mono" style="margin-top:8px;" placeholder="Gemini'den gelen today_lesson.json çıktısını yapıştır..."></textarea>
-          <button type="button" class="success block" style="margin-top:8px;" onclick="const p = safeJsonParse(document.getElementById('syncMorningPaste').value, null); if(p) applyTodayLesson(p); else showToast('Geçersiz JSON','error');">Bugünün Dersini Uygula</button>
+          <button type="button" class="success block" style="margin-top:8px;" onclick="applySyncMorningLesson()">Bugünün Dersini Uygula</button>
         </div>
 
         <div class="card">
@@ -2269,13 +2524,13 @@ ${JSON.stringify(result, null, 2)}`;
             <button type="button" class="ghost" onclick="exportSessionResult()">session_result.json İndir</button>
           </div>
           <textarea id="syncEveningPaste" class="mono" style="margin-top:8px;" placeholder="Gemini'den gelen analiz JSON çıktısını yapıştır..."></textarea>
-          <button type="button" class="success block" style="margin-top:8px;" onclick="const p = safeJsonParse(document.getElementById('syncEveningPaste').value, null); if(p) applyGemAnalysis(p); else showToast('Geçersiz JSON','error');">Analizi Uygula</button>
+          <button type="button" class="success block" style="margin-top:8px;" onclick="applySyncEveningAnalysis()">Analizi Uygula</button>
         </div>
 
         <div class="card">
           <div class="card-kicker">PROFİL, BENCHMARK & DEMO YÖNETİMİ</div>
           <div class="btn-row">
-            <button type="button" class="ghost" onclick="downloadJsonFile('profile_state.json', getProfileState())">Profil İndir</button>
+            <button type="button" class="ghost" onclick="downloadCurrentProfile()">Profil İndir</button>
             <button type="button" class="ghost" onclick="openBootstrapModal()">Profili Düzenle</button>
           </div>
           <div class="btn-row">
@@ -2291,11 +2546,15 @@ ${JSON.stringify(result, null, 2)}`;
       `;
     }
 
-    // Mini Benchmark Modalı (Bölüm 5 & 7.13)
+    // Mini Benchmark Modalı
+    function copyBenchmarkPromptFromModal() {
+      copyTextToClipboard(window._currentBenchmarkPrompt || '', 'Benchmark promptu kopyalandı!');
+    }
     function openBenchmarkModal() {
       const profile = getProfileState();
       const packet = safeJsonParse(localStorage.getItem(STORAGE_KEYS.BENCHMARK_PACKET), null);
       const bmPrompt = `Sen B2 Coach değerlendiricisisin. Öğrenci 4 haftalık döngüyü tamamladı. Aşağıdaki profile göre 5 çoktan seçmeli soru ve 1 yazma görevinden oluşan benchmark_packet.json üret. SADECE JSON döndür:\n{\n  "benchmark_questions": [ { "id": "bm1", "prompt": "...", "options": ["..."], "answer": "..." } ],\n  "benchmark_writing_prompt": "..."\n}\n\nProfil:\n${JSON.stringify(profile, null, 2)}`;
+      window._currentBenchmarkPrompt = bmPrompt;
 
       const body = document.getElementById('appModalBody');
       body.innerHTML = `
@@ -2303,7 +2562,7 @@ ${JSON.stringify(result, null, 2)}`;
         <h3>Seviye Kontrol Paketi</h3>
         <p class="muted">Aşağıdaki promptu Gemini'ye yapıştır ve gelen benchmark JSON paketini içeri aktar.</p>
         <pre class="code-box">${escapeHtml(bmPrompt)}</pre>
-        <button type="button" class="primary block" onclick="copyTextToClipboard(${JSON.stringify(bmPrompt)}, 'Benchmark promptu kopyalandı!')">Benchmark Promptunu Kopyala</button>
+        <button type="button" class="primary block" onclick="copyBenchmarkPromptFromModal()">Benchmark Promptunu Kopyala</button>
         <div class="divider"></div>
         <textarea id="bmPacketInput" class="mono" placeholder='{"benchmark_questions":[...],"benchmark_writing_prompt":"..."}'>${packet ? escapeHtml(JSON.stringify(packet, null, 2)) : ''}</textarea>
         <div class="btn-row">
@@ -2330,7 +2589,7 @@ ${JSON.stringify(result, null, 2)}`;
       openBenchmarkModal();
     }
 
-    // Demo paketi yükleme ve sıfırlama (Bölüm 6.7 & 7.15)
+    // Demo paketi yükleme ve sıfırlama
     function loadDemoBundle() {
       saveProfileState(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.profile)));
       saveTodayLesson(JSON.parse(JSON.stringify(DEMO_BUNDLE_JSON.today_lesson)));
@@ -2342,6 +2601,17 @@ ${JSON.stringify(result, null, 2)}`;
       localStorage.setItem(STORAGE_KEYS.DEMO_LOADED, 'true');
       setTodayState('studying');
       sessionRuntime.activeTodayStep = 'reading';
+      sessionRuntime.rdAnswers = {};
+      sessionRuntime.rdRevealed = false;
+      sessionRuntime.ceAnswers = {};
+      sessionRuntime.ceTextInputs = {};
+      sessionRuntime.ceEvaluated = false;
+      sessionRuntime.dgInputs = {};
+      sessionRuntime.dgResults = {};
+      sessionRuntime.trInputs = {};
+      sessionRuntime.trResults = {};
+      sessionRuntime.srsAnswers = {};
+      sessionRuntime.srsEvaluated = false;
       showToast('Demo içerik yüklendi! Bugün ekranında aktif ders hazır.', 'success');
       switchTab('today');
       renderAll();
@@ -2406,7 +2676,7 @@ ${JSON.stringify(result, null, 2)}`;
       renderGemSyncJson();
     }
 
-    // Uygulama başlangıç bootstrap fonksiyonu (Bölüm 7.16)
+    // Uygulama başlangıç bootstrap fonksiyonu
     function initApp() {
       // Ertesi gün açılışta done -> need_lesson otomatik geçişi
       const currentState = getTodayState();
@@ -2420,6 +2690,11 @@ ${JSON.stringify(result, null, 2)}`;
 
       // Kayıtlı taslağı yükle
       sessionRuntime.writingText = localStorage.getItem(STORAGE_KEYS.WRITING_DRAFTS) || '';
+
+      // Ses listesini önceden ısıt (Chrome/Android Web Speech API için)
+      if ('speechSynthesis' in window && window.speechSynthesis && window.speechSynthesis.getVoices) {
+        window.speechSynthesis.getVoices();
+      }
 
       // Alt navigasyon dinleyicileri
       document.querySelectorAll('#bottomNav button').forEach((btn) => {
